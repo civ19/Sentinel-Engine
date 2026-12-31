@@ -32,7 +32,6 @@ void loop_validation_task(void *pv) {
     nvs_reset(0);
 
     vTaskDelete(NULL);
-
 }
 
 
@@ -48,6 +47,7 @@ void app_main(void) {
     if(init_nvs() != ESP_OK) {
         mutex_log('E', TAG, "NVS Initialization Faillure. Going to safe mode..." );
         activate_safe_mode();
+        return;
     }
   
     if(isBootLoop()) {
@@ -59,7 +59,6 @@ void app_main(void) {
     reg_wifi_events();
 
     init_wifi_hardware();
-    sync_time();
 
 
     xTaskCreatePinnedToCore(loop_validation_task, "LoopValid", 4096, NULL, 1, NULL, 0);
@@ -68,6 +67,8 @@ void app_main(void) {
 
     xTaskCreatePinnedToCore(wifi_connect_task, "wifiConnect", 4096, NULL, 5, &wifi_task_handle, 1);
 
+    sync_time(); //syncing only AFTER we connect
+    
     xTaskCreatePinnedToCore(server_prov_task, "serverConnect", 4096, NULL, 5, &server_ip_handle, 1);
     if(ble_prov_task() != ESP_OK) {
         mutex_log('E', TAG, "Failed to init NimBLE Provisioning Stack.");
