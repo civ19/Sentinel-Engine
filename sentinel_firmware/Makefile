@@ -20,10 +20,10 @@ export PATH := $(IDF_ADD_PATHS);$(PATH)
 
 IDF = "$(IDF_PYTHON)" "$(IDF_PATH)/tools/idf.py"
 
-PORT ?= COM7
+PORT ?= COM5
 FIRM_DIR := $(if $(wildcard sentinel_firmware/CMakeLists.txt),sentinel_firmware,.)
 
-.PHONY: build menuconfig monitor flash build clean
+.PHONY: build menuconfig monitor flash build clean erase-flash reconfig
 
 menuconfig:
 	$(IDF) -C $(FIRM_DIR) -p $(PORT) menuconfig 
@@ -36,6 +36,13 @@ flash:
 
 build:
 	$(IDF) -C $(FIRM_DIR) build
+
+erase-flash:
+	$(IDF) -C $(FIRM_DIR) -p $(PORT) erase-flash
+
+reconfig:
+	powershell -NoProfile -Command "Remove-Item -Force '$(FIRM_DIR)/sdkconfig' -ErrorAction SilentlyContinue"
+	$(IDF) -C $(FIRM_DIR) reconfigure
 
 clean:
 	$(IDF) -C $(FIRM_DIR) clean
