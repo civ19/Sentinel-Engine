@@ -1,0 +1,4091 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+.devcontainer/
+  devcontainer.json
+  Dockerfile
+sentinel_firmware/
+  .devcontainer/
+    devcontainer.json
+    Dockerfile
+  .vscode/
+    c_cpp_properties.json
+    launch.json
+    settings.json
+  main/
+    abstractions/
+      abstractions.c
+      abstractions.h
+    ble_prov/
+      gap_evt.c
+      gap_evt.h
+      nimble_gatt.c
+      nimble_gatt.h
+      prov_master.c
+      prov_master.h
+    nvs_store/
+      nvs_store.c
+      nvs_store.h
+    ota/
+      ota.c
+      ota.h
+    safe_mode/
+      debug.c
+      debug.h
+      safe_cmd.c
+      safe_cmd.h
+    tasks/
+      ota_task.c
+      ota_task.h
+      server_task.c
+      server_task.h
+      w_task.c
+      w_task.h
+    wdt/
+      wdt.c
+      wdt.h
+    wifi/
+      wifi.c
+      wifi.h
+    CMakeLists.txt
+    main.c
+  test_app/
+    main/
+      CMakeLists.txt
+      main.c
+      partitions.csv
+      test_nvs.c
+      test_ota.c
+    CMakeLists.txt
+    dependencies.lock
+  .gitignore
+  CMakeLists.txt
+  dependencies.lock
+  partitions.csv
+  pytest_hello_world.py
+  README.md
+  sdkconfig.ci
+sentinel_server/
+  .idea/
+    .gitignore
+    compiler.xml
+    encodings.xml
+    jarRepositories.xml
+    misc.xml
+    modules.xml
+    sentinel_server.iml
+    vcs.xml
+  sentinel-api/
+    .mvn/
+      wrapper/
+        maven-wrapper.properties
+    src/
+      main/
+        java/
+          com/
+            sentinel/
+              api/
+                FileNotFoundException.java
+                OTAController.java
+                OTAService.java
+                OTAWrapper.java
+                SecurityConfig.java
+                SentinelApiApplication.java
+                UpdateCheckResponse.java
+        resources/
+          application.properties
+          keystore.p12
+      test/
+        java/
+          com/
+            sentinel/
+              api/
+                SentinelApiApplicationTests.java
+    .gitattributes
+    .gitignore
+    keystore.p12
+    mvnw
+    mvnw.cmd
+    pom.xml
+    sentinel_cert.pem
+.gitignore
+CMakeLists.txt
+partitions.csv
+README.md
+sentinel-engine.code-workspace
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path=".devcontainer/devcontainer.json">
+{
+	"name": "ESP-IDF QEMU",
+	"build": {
+		"dockerfile": "Dockerfile"
+	},
+	"customizations": {
+		"vscode": {
+			"settings": {
+				"terminal.integrated.defaultProfile.linux": "bash",
+				"idf.gitPath": "/usr/bin/git"
+			},
+			"extensions": [
+				"espressif.esp-idf-extension",
+				"espressif.esp-idf-web"
+			]
+		}
+	},
+	"runArgs": ["--privileged"]
+}
+</file>
+
+<file path=".devcontainer/Dockerfile">
+ARG DOCKER_TAG=latest
+FROM espressif/idf:${DOCKER_TAG}
+
+ENV LC_ALL=C.UTF-8
+ENV LANG=C.UTF-8
+
+RUN apt-get update -y && apt-get install udev -y
+
+RUN echo "source /opt/esp/idf/export.sh > /dev/null 2>&1" >> ~/.bashrc
+
+ENTRYPOINT [ "/opt/esp/entrypoint.sh" ]
+
+CMD ["/bin/bash", "-c"]
+</file>
+
+<file path=".gitignore">
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Directory metadata
+.directory
+
+# Temporary files
+*~
+*.swp
+*.swo
+*.bak
+*.tmp
+
+# Log files
+*.log
+
+# Build artifacts and directories
+**/build/
+build/
+*.o
+*.a
+*.out
+*.exe # For any host-side utilities compiled on Windows
+
+# ESP-IDF specific build outputs
+*.bin
+*.elf
+*.map
+flasher_args.json # Generated in build directory
+sdkconfig.old
+sdkconfig
+
+# ESP-IDF dependencies
+# For older versions or manual component management
+/components/.idf/
+**/components/.idf/
+# For modern ESP-IDF component manager
+managed_components/
+# If ESP-IDF tools are installed/referenced locally to the project
+.espressif/
+
+# CMake generated files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+install_manifest.txt
+CTestTestfile.cmake
+
+# Python environment files
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+*.egg-info/
+dist/
+
+# Virtual environment folders
+venv/
+.venv/
+env/
+
+# Language Servers
+.clangd/
+.ccls-cache/
+compile_commands.json
+
+# Windows specific
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# User-specific configuration files
+*.user
+*.workspace # General workspace files, can be from various tools
+*.suo       # Visual Studio Solution User Options
+*.sln.docstates # Visual Studio
+</file>
+
+<file path="CMakeLists.txt">
+# For more information about build system see
+# https://docs.espressif.com/projects/esp-idf/en/latest/api-guides/build-system.html
+# The following five lines of boilerplate have to be in your project's
+# CMakeLists in this exact order for cmake to work correctly
+cmake_minimum_required(VERSION 3.16)
+
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+project(Sentinel-OS)
+</file>
+
+<file path="partitions.csv">
+
+</file>
+
+<file path="sentinel_firmware/.devcontainer/devcontainer.json">
+{
+	"name": "ESP-IDF QEMU",
+	"build": {
+		"dockerfile": "Dockerfile"
+	},
+	"customizations": {
+		"vscode": {
+			"settings": {
+				"terminal.integrated.defaultProfile.linux": "bash",
+				"idf.gitPath": "/usr/bin/git"
+			},
+			"extensions": [
+				"espressif.esp-idf-extension",
+				"espressif.esp-idf-web"
+			]
+		}
+	},
+	"runArgs": ["--privileged"]
+}
+</file>
+
+<file path="sentinel_firmware/.devcontainer/Dockerfile">
+ARG DOCKER_TAG=latest
+FROM espressif/idf:${DOCKER_TAG}
+
+ENV LC_ALL=C.UTF-8
+ENV LANG=C.UTF-8
+
+RUN apt-get update -y && apt-get install udev -y
+
+RUN echo "source /opt/esp/idf/export.sh > /dev/null 2>&1" >> ~/.bashrc
+
+ENTRYPOINT [ "/opt/esp/entrypoint.sh" ]
+
+CMD ["/bin/bash", "-c"]
+</file>
+
+<file path="sentinel_firmware/.vscode/c_cpp_properties.json">
+{
+  "configurations": [
+    {
+      "name": "ESP-IDF",
+      "compilerPath": "C:\\Espressif\\tools\\xtensa-esp-elf\\esp-14.2.0_20260121\\xtensa-esp-elf\\bin\\xtensa-esp32-elf-gcc.exe",
+      "compileCommands": "${config:idf.buildPath}/compile_commands.json",
+      "intelliSenseMode": "gcc-x86",
+      "includePath": [
+        "${workspaceFolder}/**"
+      ],
+      "browse": {
+        "path": [
+          "${workspaceFolder}"
+        ],
+        "limitSymbolsToIncludedHeaders": true
+      }
+    }
+  ],
+  "version": 4
+}
+</file>
+
+<file path="sentinel_firmware/.vscode/launch.json">
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "gdbtarget",
+      "request": "attach",
+      "name": "Eclipse CDT GDB Adapter"
+    }
+  ]
+}
+</file>
+
+<file path="sentinel_firmware/.vscode/settings.json">
+{
+  "C_Cpp.intelliSenseEngine": "default",
+  "idf.extensionActivationMode": "always",
+  "idf.openOcdConfigs": [
+    "board/esp32s3-builtin.cfg"
+  ],
+  "idf.portWin": "COM10",
+  "idf.currentSetup": "C:\\esp\\v5.5.5\\esp-idf",
+  "idf.customExtraVars": {
+    "IDF_TARGET": "esp32s3"
+  },
+  "clangd.path": "C:\\Espressif\\tools\\esp-clang\\esp-19.1.2_20250312\\esp-clang\\bin\\clangd.exe",
+  "clangd.arguments": [
+    "--background-index",
+    "--query-driver=**",
+    "--compile-commands-dir=c:\\Users\\ronal\\Sentinel-OS\\build"
+  ],
+  "idf.flashType": "UART"
+}
+</file>
+
+<file path="sentinel_firmware/main/abstractions/abstractions.c">
+#include "abstractions.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
+#include "esp_log.h"
+
+#include <assert.h>
+
+SemaphoreHandle_t printMutex = NULL;
+
+
+void mutex_log(char type, const char *tag, const char *format, ...) {
+
+    assert(tag != NULL);
+    assert(format != NULL);
+    esp_log_level_t level;
+
+    switch (type) {
+        case 'E': level = ESP_LOG_ERROR; break;
+        case 'W': level = ESP_LOG_WARN;  break;
+        case 'I': level = ESP_LOG_INFO;  break;
+        case 'D': level = ESP_LOG_DEBUG; break;
+        default:  level = ESP_LOG_INFO; break;
+    }
+
+    char new_format[256];
+    snprintf(new_format, sizeof(new_format), "%s\n", format);
+
+    va_list args;
+    va_start(args, format);
+
+    if (printMutex == NULL) {
+        esp_log_writev(level, tag, new_format, args);
+    }
+    else if (xSemaphoreTake(printMutex, portMAX_DELAY) == pdTRUE) {
+        esp_log_writev(level, tag, new_format, args);
+        xSemaphoreGive(printMutex);
+    }
+
+    va_end(args);
+}
+</file>
+
+<file path="sentinel_firmware/main/abstractions/abstractions.h">
+#pragma once
+
+#include "freertos/FreeRTOS.h" 
+#include "freertos/semphr.h"
+#include "esp_err.h"
+
+extern SemaphoreHandle_t printMutex;
+
+void mutex_log(char type, const char *tag, const char *format, ...);
+
+#define CHECK_ERR(expr, action) do { \
+    esp_err_t __macro_err = (expr); \
+    if (__macro_err != ESP_OK) { \
+        mutex_log('E', TAG, "Error 0x%X (%s) at %s:%d", __macro_err, esp_err_to_name(__macro_err), __FILE__, __LINE__); \
+        action; \
+    } \
+} while(0)
+</file>
+
+<file path="sentinel_firmware/main/ble_prov/gap_evt.c">
+#include "gap_evt.h"
+#include <string.h>
+#include "esp_log.h"
+#include "abstractions/abstractions.h"
+
+static uint8_t addr_type = BLE_OWN_ADDR_PUBLIC;
+
+void ble_app_advertise(void) {
+    struct ble_hs_adv_fields fields; //reset fields
+    memset(&fields, 0, sizeof(fields));
+
+    fields.flags = BLE_HS_ADV_F_DISC_GEN | BLE_HS_ADV_F_BREDR_UNSUP;
+
+    const char *dev_name = "ESP32_Node";
+    fields.name = (uint8_t *)dev_name;
+    fields.name_len = strlen(dev_name);
+    fields.name_is_complete = 1;
+
+    int rc = ble_gap_adv_set_fields(&fields);
+    if(rc != 0) {
+        mutex_log('E', "BLE_GAP", "Error setting advertisement fields. rc=%d", rc);
+        return;
+    }
+
+    struct ble_hs_adv_fields resp_fields;
+    memset(&resp_fields, 0, sizeof(resp_fields));
+
+    resp_fields.uuids128 = (const ble_uuid128_t *)BLE_UUID128_DECLARE(0xed, 0x71, 0xa1, 0x2e, 0xd3, 0x75, 0x49, 0x73, //prov service
+            0xad, 0x57, 0x17, 0x72, 0xab, 0x39, 0x10, 0x11);
+    resp_fields.num_uuids128 = 1;
+    resp_fields.uuids128_is_complete = 1;
+
+    rc = ble_gap_adv_rsp_set_fields(&resp_fields);
+    if(rc != 0) {
+        mutex_log('E', "BLE_GAP", "Error setting scan response fields. rc=%d", rc);
+        return;
+    }
+
+    struct ble_gap_adv_params ad_params;
+    memset(&ad_params, 0, sizeof(ad_params));
+    ad_params.conn_mode = BLE_GAP_CONN_MODE_UND;
+    ad_params.disc_mode = BLE_GAP_DISC_MODE_GEN;
+
+    rc = ble_gap_adv_start(BLE_OWN_ADDR_PUBLIC, NULL, BLE_HS_FOREVER, &ad_params, ble_gap_event, NULL);
+    if(rc != 0) {
+        mutex_log('E', "BLE_GAP", "Error setting advertisement. rc=%d", rc);
+    } else {
+        mutex_log('I', "BLE_GAP", "Ble Advertising started successfully. Waiting for phone...");
+    }
+}
+
+//this is for syncing host and controller(bt radio)
+void ble_sync_radio(void) {
+    int rc = ble_hs_id_infer_auto(0, &addr_type);
+    if(rc != 0) {
+        mutex_log('E', "BLE_GAP", "Fatal: Failed to infer ble address type. rc=%d", rc);
+        return;
+    }
+
+
+    mutex_log('I',"BLE_GAP", "Hardware sync complete. Addr type verified.");
+    ble_app_advertise();
+
+}
+
+int ble_gap_event(struct ble_gap_event *event, void* arg) { //gap event handler !
+
+    switch (event->type) {
+        case BLE_GAP_EVENT_CONNECT:
+            if(event->connect.status == 0) mutex_log('I', "BLE_GAP", "BLE Smartphone Link Established. Ready for provisioning...");
+            else {
+                mutex_log('E', "BLE_GAP", "Event connection failed. Error status: %d. Restarting advertisement...", event->connect.status);
+                ble_app_advertise();
+            }
+            return 0;
+        break;
+
+        case BLE_GAP_EVENT_DISCONNECT:
+            mutex_log('W', "BLE_GAP", "Disconnected from client. Error status:%d", event->disconnect.reason);
+            ble_app_advertise();
+            return 0;
+        
+        break;
+
+        case BLE_GAP_EVENT_MTU:
+            mutex_log('I', "BLE_GAP", "MTU size successfully negotiated %d bytes", event->mtu.value);
+            return 0;
+
+        break;
+
+        default:
+            return 0;
+        break;
+
+
+    }
+    
+   
+}
+</file>
+
+<file path="sentinel_firmware/main/ble_prov/gap_evt.h">
+#pragma once
+
+#include "host/ble_hs.h"
+
+void ble_app_advertise(void);
+int ble_gap_event(struct ble_gap_event *event, void *arg);
+void ble_sync_radio(void);
+</file>
+
+<file path="sentinel_firmware/main/ble_prov/nimble_gatt.c">
+#include "nimble_gatt.h"
+#include <string.h>
+#include "esp_log.h"
+#include "host/ble_hs.h"
+#include <assert.h>
+#include "nvs.h"
+
+#include "abstractions/abstractions.h"
+#include "tasks/w_task.h"
+#include "tasks/server_task.h"
+
+
+
+static const char *TAG = "BLE_GATT";
+
+static int gatt_svr_access_cb(uint16_t conn_handle, uint16_t attr_handle, struct ble_gatt_access_ctxt* ctx, void* arg);
+
+char wifi_ssid[MAX_SSID_LEN + 1]; //ssid, pass and server ip containers
+char wifi_pass[MAX_PASS_LEN + 1];
+char server_ip[MAX_SVR_LEN + 1];
+
+static const struct ble_gatt_chr_def prov_features[] = {
+    { //wifi ssid
+        .uuid = BLE_UUID128_DECLARE(0x2d, 0x71, 0xa1, 0x20, 0x23, 0x75, 0x49, 0xb3, 0xad, 0x57, 0x17, 0x72, 0xab, 0xe9, 0x10, 0x12),
+        .access_cb = gatt_svr_access_cb,
+            .flags = BLE_GATT_CHR_F_WRITE,
+    },
+
+
+    { //wifi pass
+        .uuid = BLE_UUID128_DECLARE(0x2d, 0x51, 0xa1, 0x20, 0x53, 0x75, 0x49, 0x93, 
+                        0xbd, 0x57, 0x17, 0x72, 0xab, 0x39, 0x10, 0x13),
+        .access_cb = gatt_svr_access_cb,
+        .flags = BLE_GATT_CHR_F_WRITE,
+    },
+
+    { //server uri
+        .uuid = BLE_UUID128_DECLARE(0x1d, 0xaF, 0xbd, 0x8d, 0x81, 0x94, 0x91, 0xe8, 0xe1, 
+            0xe2, 0xb1, 0xb2, 0x9e, 0xa3, 0x67, 0xf7),
+        .access_cb = gatt_svr_access_cb,
+        .flags = BLE_GATT_CHR_F_WRITE,
+    },
+    
+    {.uuid = NULL} //signla to stop processing
+
+};
+
+const struct ble_gatt_svc_def gatt_svr_svcs[] = {
+    {
+        .type = BLE_GATT_SVC_TYPE_PRIMARY,
+        .uuid = BLE_UUID128_DECLARE(0xed, 0x71, 0xa1, 0x2e, 0xd3, 0x75, 0x49, 0x73, //prov service
+                        0xad, 0x57, 0x17, 0x72, 0xab, 0x39, 0x10, 0x11),
+        
+        .characteristics = prov_features,
+    },
+    {.type = BLE_GATT_SVC_TYPE_END}
+    
+};
+
+static int ssid_write(struct os_mbuf *om) {
+    assert(om != NULL); // null packets will break it. might as well make sure it doesnt happen
+
+    uint16_t len = OS_MBUF_PKTLEN(om);
+    if (len > MAX_SSID_LEN) return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
+
+    memset(wifi_ssid, 0, sizeof(wifi_ssid));
+    int rc = ble_hs_mbuf_to_flat(om, wifi_ssid, len, NULL);
+    if (rc != 0) return BLE_ATT_ERR_UNLIKELY;
+
+    mutex_log('I', TAG, "Successfully saved SSID: %s", wifi_ssid);
+    return 0;
+}
+
+static int pass_write(struct os_mbuf *om) {
+    assert(om != NULL);
+
+    uint16_t len = OS_MBUF_PKTLEN(om);
+    if (len > MAX_PASS_LEN) return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
+
+    memset(wifi_pass, 0, sizeof(wifi_pass));
+    int rc = ble_hs_mbuf_to_flat(om, wifi_pass, len, NULL);
+    if (rc != 0) return BLE_ATT_ERR_UNLIKELY;
+
+    mutex_log('I', TAG, "Successfully saved password securely.");
+    
+    trigger_wifi_provisioning(wifi_ssid, wifi_pass); 
+    return 0;
+}
+
+static int server_ip_write(struct os_mbuf *om) {
+    assert(om != NULL);
+
+    uint16_t len = OS_MBUF_PKTLEN(om); // getting len, clear buf, test rc, do to flat to write
+    if(len > MAX_SVR_LEN) return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
+    memset(server_ip, 0, sizeof(server_ip));
+
+    int rc = ble_hs_mbuf_to_flat(om, server_ip, len, NULL);
+    if(rc != 0) return BLE_ATT_ERR_UNLIKELY;
+
+    mutex_log('I', TAG, "Successfully saved IP to NVS securely.");
+    trigger_server_prov(server_ip);
+    return 0;
+
+
+}
+
+static int gatt_svr_access_cb(uint16_t conn_handle, uint16_t attr_handle, struct ble_gatt_access_ctxt *ctx, void* arg) { 
+    
+    switch(ctx->op) {
+        case BLE_GATT_ACCESS_OP_WRITE_CHR:
+            
+            if(ble_uuid_cmp(ctx->chr->uuid, BLE_UUID128_DECLARE(0x2d, 0x71, 0xa1, 0x20, 0x23, 0x75, 0x49, 0xb3, 0xad, 0x57, 
+                0x17, 0x72, 0xab, 0xe9, 0x10, 0x12)) == 0) {
+                return ssid_write(ctx->om);
+            }
+            
+            if(ble_uuid_cmp(ctx->chr->uuid, BLE_UUID128_DECLARE(0x2d, 0x51, 0xa1, 0x20, 0x53, 0x75, 0x49, 0x93, 
+                    0xbd, 0x57, 0x17, 0x72, 0xab, 0x39, 0x10, 0x13)) == 0) {
+                return pass_write(ctx->om);
+            }
+
+            if(ble_uuid_cmp(ctx->chr->uuid, BLE_UUID128_DECLARE(0x1d, 0xaF, 0xbd, 0x8d, 0x81, 0x94, 0x91, 0xe8, 0xe1, 
+            0xe2, 0xb1, 0xb2, 0x9e, 0xa3, 0x67, 0xf7)) == 0) return server_ip_write(ctx->om);
+
+            return BLE_ATT_ERR_ATTR_NOT_FOUND;
+
+        case BLE_GATT_ACCESS_OP_READ_CHR:
+            return BLE_ATT_ERR_READ_NOT_PERMITTED;
+
+        default:
+            return BLE_ATT_ERR_UNLIKELY;
+    }
+}
+</file>
+
+<file path="sentinel_firmware/main/ble_prov/nimble_gatt.h">
+#pragma once
+
+#include "host/ble_hs.h" 
+#include "services/gatt/ble_svc_gatt.h"
+
+#define MAX_SSID_LEN 32
+#define MAX_PASS_LEN 64
+#define MAX_SVR_LEN 64
+
+extern char wifi_ssid[MAX_SSID_LEN + 1]; //ssid, pass and server ip containers
+extern char wifi_pass[MAX_PASS_LEN + 1];
+extern char server_ip[MAX_SVR_LEN + 1];
+
+extern const struct ble_gatt_svc_def gatt_svr_svcs[];
+</file>
+
+<file path="sentinel_firmware/main/ble_prov/prov_master.c">
+#include "prov_master.h"
+#include "esp_log.h"
+#include "nimble/nimble_port.h"
+#include "nimble/nimble_port_freertos.h"
+#include "services/gap/ble_svc_gap.h"
+#include "services/gatt/ble_svc_gatt.h"
+#include "freertos/task.h"
+
+
+#include "nimble_gatt.h"
+#include "gap_evt.h"
+#include "abstractions/abstractions.h"
+
+static const char* TAG = "BLE_TASK";
+
+void ble_host_task(void* param) {
+    mutex_log('I', TAG, "Starting async BT task on core %d...", xPortGetCoreID());
+    nimble_port_run();
+
+    mutex_log('I', TAG, "NimBLE event loop exited. Destroyed thread context...", 'W');
+    vTaskDelete(NULL);
+}
+
+esp_err_t ble_prov_task(void) {
+
+    int rc = nimble_port_init();
+    if(rc!=0) {
+        mutex_log('E', TAG, "Init failed! Memory alloc arror: rc=%d", rc);
+        return ESP_FAIL;
+    }
+
+    ble_hs_cfg.sync_cb = ble_sync_radio; //syncing the radio 
+
+    ble_svc_gap_init();
+    ble_svc_gatt_init();
+
+    //profile structure init and validation
+    rc = ble_gatts_count_cfg(gatt_svr_svcs); //allocating the right memory for tghe gatt table
+    if(rc!=0) {
+        mutex_log('E', TAG, "GATT Table Memory alloc arror: rc=%d", rc);
+        return ESP_FAIL;
+    }
+
+    rc = ble_gatts_add_svcs(gatt_svr_svcs);
+    if(rc!=0) {
+        mutex_log('E', TAG, "Failed to add GATT table to BT Database pool: rc=%d", rc);
+        return ESP_FAIL;
+    }
+
+    //name for dev
+    rc = ble_svc_gap_device_name_set("ESP32_Node");
+    if(rc!=0) {
+        mutex_log('E', TAG, "Failed to apply public gap node name: rc=%d", rc);
+        return ESP_FAIL;
+    }
+
+    nimble_port_freertos_init(ble_host_task);
+
+    return ESP_OK;
+
+
+}
+</file>
+
+<file path="sentinel_firmware/main/ble_prov/prov_master.h">
+#pragma once
+
+#include "esp_err.h"
+#include "nimble/nimble_port_freertos.h"
+#include "nimble/nimble_port.h"
+
+esp_err_t ble_prov_task(void);
+void ble_host_task(void* pv);
+</file>
+
+<file path="sentinel_firmware/main/nvs_store/nvs_store.c">
+#include "nvs_store.h"
+#include "nvs.h"
+#include "nvs_flash.h"
+#include "esp_err.h"
+#include "esp_log.h"
+#include <assert.h>
+
+#include "abstractions/abstractions.h"
+#include "safe_mode/debug.h"
+
+
+static const char* TAG = "NVS";
+static nvs_handle_t nvs_h;
+
+
+esp_err_t nvs_reset(bool cmd) {
+    //cmd meaning if it came from the reset crash AND boot cmd. if not, were just gonna reset the boot only not the crash t
+    assert(nvs_h != 0);
+    
+    esp_err_t ret;
+
+    ret = nvs_set_i32(nvs_h, "boot_count", 0);
+    if(ret != ESP_OK) mutex_log('E',TAG, "NVS write failed for Boot Count. Error: %s", esp_err_to_name(ret));
+
+    if(cmd == true) { //as in, if its not the cmd but from just resetting the boot only 
+        ret = nvs_set_i32(nvs_h, "crash_count", 0);
+        if(ret != ESP_OK) mutex_log('E',TAG, "NVS write failed for Crash Count. Error: %s", esp_err_to_name(ret));
+    }
+
+    ret = nvs_commit(nvs_h);
+    if (ret != ESP_OK) {
+        mutex_log('E', TAG, "NVS commit failed: %s", esp_err_to_name(ret));
+    }
+
+    return ret;
+}
+
+esp_err_t init_nvs(void) { 
+    esp_err_t ret = nvs_flash_init();
+    if(ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        ESP_ERROR_CHECK(nvs_flash_erase());
+        ret = nvs_flash_init();
+    }
+
+    if (ret != ESP_OK) {
+        mutex_log('E', TAG, "NVS initialization failed.");
+        return ret;
+    }
+
+    ret = nvs_open("Debug", NVS_READWRITE, &nvs_h);
+    if (ret != ESP_OK) {
+        mutex_log('E', TAG, "Direct NVS open failed! Error: %s", esp_err_to_name(ret));
+        return ret;
+    }
+
+   
+    assert(nvs_h != 0);
+
+    return ret;
+}
+
+
+void str_nvs_set(const char* key, const char *val) { //2 helpers to make main and safe_cmd use it as a black box. so we dont have to extern our handle just to set or get from nvs
+
+    assert(nvs_h != 0);
+    assert(key != NULL);
+    assert(val != NULL);
+
+    esp_err_t ret = nvs_set_str(nvs_h, key, val);
+    if(ret != ESP_OK) mutex_log('E',TAG, "NVS String Set failed. Error: %s", esp_err_to_name(ret));
+
+    nvs_commit(nvs_h);
+
+}
+
+esp_err_t str_nvs_get(const char* key, char *out_buf, size_t max_size) {
+  
+    assert(nvs_h != 0);
+    assert(key != NULL);
+    assert(out_buf != NULL);
+
+    size_t size = max_size;
+
+    esp_err_t ret = nvs_get_str(nvs_h, key, out_buf, &size);
+    if(ret != ESP_OK) {
+        mutex_log('E',TAG, "NVS String Set failed. Error: %s", esp_err_to_name(ret));
+        return ret;
+    }
+
+    return ret;
+
+}
+
+
+
+
+bool isBootLoop(void) {
+    //if cnt > 3 its boot looped 
+    //fuirst get anbd set the boot counter. if its >3 then we return true. else return false
+
+    int32_t n = nvs_increment_cb("boot_count");
+    if(n>=3) return true;
+    else return false;
+    
+}
+
+void close_nvs(void) {
+    nvs_close(nvs_h);  //for main to use after were done with nvs
+}
+
+
+int32_t nvs_increment_cb(const char *key) {
+
+    assert(nvs_h != 0);
+    assert(key != NULL);
+
+    int32_t cnt = 0;
+
+    //reading curr val:
+    esp_err_t ret = nvs_get_i32(nvs_h, key, &cnt);
+    if(ret == ESP_ERR_NVS_NOT_FOUND) cnt = 1;
+    else if(ret != ESP_OK) {
+        mutex_log('E',TAG, "NVS read failed for key: %s. Error: %s", key, esp_err_to_name(ret));
+        return -1;
+    }
+    else {
+        cnt++; //if things go well and theres no read errors, we can just increment 
+    }
+
+    ret = nvs_set_i32(nvs_h, key, cnt);
+    if(ret != ESP_OK) mutex_log('E',TAG, "NVS write failed for key: %s. Error: %s", key, esp_err_to_name(ret));
+
+    nvs_commit(nvs_h);
+
+    return cnt;
+}
+</file>
+
+<file path="sentinel_firmware/main/nvs_store/nvs_store.h">
+#pragma once
+
+#include "nvs_flash.h"
+#include "esp_err.h"
+#include <stdint.h>
+
+bool isBootLoop(void);
+esp_err_t init_nvs(void);
+
+void namespace_open(const char* name);
+void close_nvs(void);
+void str_nvs_set(const char* key, const char *val);
+esp_err_t str_nvs_get(const char* key, char *val, size_t max_size);
+
+esp_err_t nvs_reset(bool cmd);
+int32_t nvs_increment_cb(const char* key);
+</file>
+
+<file path="sentinel_firmware/main/ota/ota.c">
+#include "ota.h"
+#include "esp_log.h"
+#include "esp_http_client.h"
+#include "esp_https_ota.h"
+#include "esp_ota_ops.h"
+#include "esp_app_format.h"
+
+
+#include <string.h>
+#include <stdio.h>
+#include <assert.h>
+
+#include "abstractions/abstractions.h"
+#include "tasks/server_task.h"
+
+
+#define OTA_URL_SIZE 256
+
+static const char *TAG = "OTA";
+static const char *TAGS = "OTA Server";
+
+
+static char global_hash_header[65] = {0}; //sha256 hash buf
+static int status_code = 0;
+
+char* get_hash_header() {return global_hash_header;}
+
+int get_ota_status_code(void) {
+    return status_code;
+}
+
+esp_err_t sentinel_ota_abort(esp_https_ota_handle_t handle) { //wrapper for tests
+    #ifdef UNIT_TEST
+        return ESP_OK; 
+    #else 
+        return esp_https_ota_abort(handle);
+    #endif
+
+}
+
+esp_err_t updated_check(esp_https_ota_handle_t handle, int status) {
+    assert(handle != 0);
+
+
+    
+    if(status == 304) {
+        mutex_log('I', TAGS, "Backend returned 304: Firmware is already up to date.");
+        esp_err_t ret = sentinel_ota_abort(handle);
+        if(ret != ESP_OK) {
+            mutex_log('E', TAGS, "Failed to abort OTA when already up to date.");
+            return ret;
+        }
+
+    }
+
+    return ESP_OK;
+}
+
+esp_err_t validate_img_header(esp_app_desc_t *new_app_info) {
+    assert(new_app_info != NULL); //so no one pushes in a bad pointer in here
+
+    if(new_app_info == NULL) {
+        return ESP_ERR_INVALID_ARG;
+    }
+
+    const esp_app_desc_t *app_desc = esp_app_get_description();
+    mutex_log('I', TAG, "Current app version: %s", app_desc->version);
+    mutex_log('I', TAG, "Updated(new) app version: %s", new_app_info->version);
+
+
+    return ESP_OK; //for anti rollback
+}
+
+
+esp_err_t _http_event_handler(esp_http_client_event_t *evt) {
+
+    assert(evt != NULL);
+
+    switch(evt->event_id) {
+        case HTTP_EVENT_ON_HEADER:
+            if(strcasecmp(evt->header_key, "X-Sentinel-Hash") == 0) {
+                snprintf(global_hash_header, sizeof(global_hash_header), "%s",evt->header_value);
+            }
+        break;
+
+        case HTTP_EVENT_ON_FINISH:
+            status_code = esp_http_client_get_status_code(evt->client);
+        break;
+
+        default:
+        break;
+    }
+
+    return ESP_OK;
+}
+
+esp_err_t init_ota(esp_https_ota_handle_t *out_handle, const char* dyn_svr_ip) {
+    assert(dyn_svr_ip != NULL);
+
+    const esp_app_desc_t* app_desc = esp_app_get_description(); //app desc
+
+    mutex_log('I', TAG, "DEBUG - Value of passed IP: '%s'", dyn_svr_ip);
+
+    char url[OTA_URL_SIZE];
+
+    snprintf(url, sizeof(url), "https://%s:8443/api/ota/check?ver=%s", dyn_svr_ip, app_desc->version);
+
+
+    //http init
+    esp_http_client_config_t http_conf = {
+        .url = url, 
+        .cert_pem = (const char *)server_cert_pem_start,
+        .skip_cert_common_name_check = true, 
+        .keep_alive_enable = true,
+        .timeout_ms = 15000,
+        .event_handler = _http_event_handler,
+    };
+
+
+    esp_https_ota_config_t ota_conf = { //ota conf
+        .http_config = &http_conf,
+    };
+
+    esp_err_t ret = esp_https_ota_begin(&ota_conf, out_handle);
+    if(ret != ESP_OK) {
+        mutex_log('E', TAG, "ESP HTTPS OTA Begin failed (Check network connection or cert data)");
+    }
+
+    return ret;
+
+}
+</file>
+
+<file path="sentinel_firmware/main/ota/ota.h">
+#pragma once
+
+#include "esp_ota_ops.h"
+#include "esp_https_ota.h"
+#include "esp_http_client.h"
+#include "esp_app_format.h"
+#include "esp_err.h"
+
+extern const uint8_t server_cert_pem_start[] asm("_binary_sentinel_cert_pem_start");
+extern const uint8_t server_cert_pem_end[] asm("_binary_sentinel_cert_pem_end");
+
+
+int get_status_code();
+char *get_hash_header();
+int get_ota_status_code(void);
+
+esp_err_t updated_check(esp_https_ota_handle_t handle, int status);
+esp_err_t validate_img_header(esp_app_desc_t *new_app_info);
+esp_err_t _http_event_handler(esp_http_client_event_t* evt);
+esp_err_t init_ota(esp_https_ota_handle_t *out_handle, const char* dyn_svr_ip);
+</file>
+
+<file path="sentinel_firmware/main/safe_mode/debug.c">
+#include "debug.h"
+#include "esp_pm.h"
+#include "esp_core_dump.h"
+#include "esp_log.h"
+#include "esp_cpu.h"
+#include "esp_console.h"  
+#include "linenoise/linenoise.h"
+#include "driver/uart.h"   
+#include "esp_sleep.h" 
+#include <stdio.h>
+#include <inttypes.h>
+#include "esp_vfs_dev.h"
+#include "esp_sntp.h"
+
+#include "nvs_store/nvs_store.h"
+#include "nvs.h"
+#include "nvs_flash.h"
+#include "safe_cmd.h"
+
+
+
+void check_panic_data(esp_core_dump_summary_t *sum) {
+    void* sp = esp_cpu_get_sp();
+    
+    if(sum == NULL) return;
+
+    if(sum != NULL) {
+        //if theres a summary then that'll mean core dump availabvle
+        //now this is when I check if it was able to get the summary
+        if(esp_core_dump_get_summary(sum) == ESP_OK) {
+            printf("--- Found a crash report from the previous session! ---\n");
+            printf("Died in task: %s\n", sum->exc_task);
+            printf("Exception Cause: %d\n", (int)sum->ex_info.exc_cause);
+            printf("Exception PC: 0x%08" PRIx32 "\n", sum->exc_pc); // Added 08 for padding
+
+            printf("Fault Address EXCVADDR: 0x%08" PRIx32 "\n", sum->ex_info.exc_vaddr);
+            printf("SP: %p\n", (void *)sp); // Cast to void*
+            printf("Return Addr LR (A0): 0x%08" PRIx32 "\n", *(sum->ex_info.exc_a));
+
+            
+        } 
+
+        else printf("Clean Sys Boot. No crash data detected.");
+        
+    }
+
+    
+}
+
+void esp_wake_reason(void) {
+
+    printf("\n--- WAKE REASON ---\n");
+
+    uint32_t cause = esp_sleep_get_wakeup_causes();
+
+    if(cause == 0) {
+        printf("Esp wake by Std Power-On/RST");
+        return; 
+    }
+    if (cause & BIT(ESP_SLEEP_WAKEUP_TIMER)) {
+        printf("Esp wake by Wakeup Timer");
+    }
+    
+    if (cause & BIT(ESP_SLEEP_WAKEUP_EXT0)) {
+        printf("Esp wake by GPIO or btn.");
+    }
+
+    uint32_t masks = BIT(ESP_SLEEP_WAKEUP_TIMER) | BIT(ESP_SLEEP_WAKEUP_EXT0);
+    if (cause & ~masks) {
+        printf("Other raw active wake reasons mask: 0x%" PRIx32, cause);
+    }
+}
+
+void esp_rst_reason(void) {
+    esp_reset_reason_t rst = esp_reset_reason();
+
+    printf("\n--- RESET REASON ---\n");
+
+    switch(rst) {
+        case ESP_RST_POWERON:
+            printf("Esp reset by Manual Cold boot! Normal reboot.\n");
+        break;
+        case ESP_RST_WDT:
+            printf("Esp hard reset by General Watchdog.\n");
+        break;
+        case ESP_RST_TASK_WDT:
+            printf("Esp hard reset by Task Watchdog.\n");
+        break;
+        case ESP_RST_SW:
+            printf("Esp reset by calling esp_restart(). Hint: Could be OTA\n");
+        break;
+
+        default:
+            printf("Reset reason: %d\n.", rst);
+    }
+}
+
+void sync_time(void) {
+    // 1. Check if SNTP is already initialized/running
+    if (esp_sntp_enabled()) {
+        printf("SNTP already running, skipping configuration...\n");
+    } else {
+        // 2. Only configure if it's NOT running
+        esp_sntp_setoperatingmode(SNTP_OPMODE_POLL);
+        esp_sntp_setservername(0, "pool.ntp.org");
+        esp_sntp_init();
+    }
+    
+    // 3. Wait for sync (this part is safe to call regardless)
+    int retry = 0;
+    while (sntp_get_sync_status() == SNTP_SYNC_STATUS_RESET && ++retry < 10) {
+        printf("Waiting for system time to sync... (%d/10)\n", retry);
+        vTaskDelay(pdMS_TO_TICKS(1000));
+    }
+}
+void init_console(void) {
+    
+    esp_log_level_set("*", ESP_LOG_NONE); //silencing the uart
+
+    
+    esp_console_repl_t *repl = NULL; //repl config
+    esp_console_repl_config_t repl_config = ESP_CONSOLE_REPL_CONFIG_DEFAULT();
+    repl_config.prompt = "Sentinel> ";
+    repl_config.max_history_len = 10;
+
+    
+    esp_cmd_conf(); 
+
+    esp_console_dev_uart_config_t uart_config = ESP_CONSOLE_DEV_UART_CONFIG_DEFAULT(); //uart configuration
+    uart_config.channel = CONFIG_ESP_CONSOLE_UART_NUM; //on uart 0
+
+
+    esp_err_t ret = esp_console_new_repl_uart(&uart_config, &repl_config, &repl); //allocating memory for repl
+    
+    if (ret != ESP_OK) {
+        printf("Failed to initialize REPL: %s\n", esp_err_to_name(ret));
+        return;
+    }
+
+    
+    printf("\n --- SENTINEL-OS SAFE MODE: CMD INTERFACE ---\n");
+    printf("Type 'help' for commands.\n\n");
+    esp_console_start_repl(repl); //actually, well, running repl
+}
+
+void activate_safe_mode(void) {
+
+    esp_log_level_set("*", ESP_LOG_NONE); 
+    printf("\033[2J\033[H"); 
+
+    printf("--- SENTINEL-OS SAFE MODE: MAIN MENU ---\n\n");
+
+    esp_wake_reason();
+    printf("\n");
+
+    esp_rst_reason();
+    printf("\n");
+
+    init_console();
+}
+</file>
+
+<file path="sentinel_firmware/main/safe_mode/debug.h">
+#pragma once
+
+#include "esp_core_dump.h"
+
+void check_panic_data(esp_core_dump_summary_t *sum);
+void activate_safe_mode(void);
+void esp_wake_reason(void);
+void esp_rst_reason(void);
+void init_console(void);
+void sync_time(void);
+</file>
+
+<file path="sentinel_firmware/main/safe_mode/safe_cmd.c">
+#include "safe_cmd.h"
+#include "esp_log.h"
+#include "esp_cpu.h"
+#include "esp_console.h"  
+#include "linenoise/linenoise.h"
+#include "driver/uart.h"    
+#include "freertos/FreeRTOS.h"
+#include "esp_core_dump.h"
+#include <stdio.h>
+
+#include "abstractions/abstractions.h"
+#include "nvs_store/nvs_store.h"
+#include "tasks/ota_task.h"
+#include "debug.h"
+#include "nvs.h"
+#include "ble_prov/nimble_gatt.h"
+#include "wifi/wifi.h"
+
+static const char* TAG = "CMD";
+static bool isOtaRunning =  false;
+
+static int do_force_ota(int argc, char** argv);
+static int do_reboot(int argc, char** argv);
+static int do_clear_nvs(int argc, char **argv);
+static int do_core_dump(int argc, char **argv);
+static int do_clear_dump(int argc, char **argv);
+
+
+void set_ota_bool(bool val) {isOtaRunning = val;}
+
+void esp_cmd_conf(void) {
+    
+    const esp_console_cmd_t clear_cmd = {
+        .command = "clear",
+        .help = "Reset the NVS crash and boot loop counters to 0. Just type clear.",
+        .func = &do_clear_nvs,
+    };
+
+    esp_console_cmd_register(&clear_cmd);
+
+
+    const esp_console_cmd_t ota_cmd = {
+        .command = "ota_force",
+        .help =  "Bypasses safe moden lock to trigger an immediate OTA check if the current firmware is too bugged. Do ota_force.",
+        .func = &do_force_ota,
+    };
+
+    esp_console_cmd_register(&ota_cmd);
+
+    const esp_console_cmd_t reboot_cmd = {
+        .command = "reboot",
+        .help =  "Execute an immediate ESP32-S3 hardware reset.",
+        .func = &do_reboot,
+    };
+
+    esp_console_cmd_register(&reboot_cmd);
+
+    const esp_console_cmd_t crash_cmd = {
+        .command = "crash_report",
+        .help =  "Shows the Core Dump Summary of the previous session. Type crash_report.",
+        .func = &do_core_dump,
+    };
+
+    esp_console_cmd_register(&crash_cmd);
+
+    const esp_console_cmd_t clear_dump_cmd = {
+        .command = "crash_clear",
+        .help =  "Erase the Core Dump image. Type crash_clear.",
+        .func = &do_clear_dump,
+    };
+
+    esp_console_cmd_register(&clear_dump_cmd);
+
+}
+
+static int do_clear_nvs(int argc, char **argv) {
+    //argc = num of words typed and argv is the array contianing the strings 
+
+    if(argc > 1) {
+        printf("Error: Invalid syntax. Simply type 'clear' with no extra arguments.\n");
+        return 1;
+    }
+    
+    mutex_log('I', TAG, "User issued manual clear override. Resetting nvs crash counter...");
+    if (nvs_reset(1) == ESP_OK) {
+        printf("NVS variables wiped and committed. Run 'reboot' to attempt normal startup.\n");
+        return 0;
+    } else {
+        printf("Error: Failed to write recovery metrics to storage chip.\n");
+        return 1;
+    }
+    
+}
+
+static int do_reboot(int argc, char** argv) {
+    if(argc > 1) {
+        printf("Error: Invalid syntax. Simply type 'reboot' with no extra arguments.\n");
+        return 1;
+    }
+
+    printf("User issued manual reboot. Rebooting ESP32...");
+    esp_restart(); 
+    
+    return 0;
+
+}
+
+BaseType_t force_ota_help(void) {
+
+    static char saved_ssid[MAX_SSID_LEN];
+    static char saved_pass[MAX_PASS_LEN];
+    static char saved_ip[MAX_SVR_LEN];
+
+    memset(saved_ssid, 0, sizeof(saved_ssid));
+    memset(saved_pass, 0, sizeof(saved_pass));
+    memset(saved_ip, 0, sizeof(saved_ip));
+
+    //getting the creds
+    if (str_nvs_get("wifi_ssid", saved_ssid, sizeof(saved_ssid)) != ESP_OK || //massive if for checking all 3
+        str_nvs_get("wifi_pass", saved_pass, sizeof(saved_pass)) != ESP_OK ||
+        str_nvs_get("server_ip", saved_ip, sizeof(saved_ip)) != ESP_OK) {
+
+        return pdFAIL;
+    }
+
+    reg_wifi_events();
+    init_wifi_hardware();
+
+    wifi_conf(saved_ssid, saved_pass); //connecting to wifi
+
+    
+    printf("Waiting for WiFi connection...\n");
+    EventBits_t bits = xEventGroupWaitBits(app_evt_group, WIFI_CONN_BIT, pdFALSE, pdTRUE, pdMS_TO_TICKS(10000));
+
+    if (!(bits & WIFI_CONN_BIT)) {
+        printf("Error: Could not connect to WiFi. Check credentials in NVS.\n");
+        return pdFAIL;
+    }
+
+    printf("WiFi Connected! Syncing time for HTTPS...\n"); //syncing time again with ip
+    sync_time();
+
+   
+    BaseType_t task_ret = xTaskCreatePinnedToCore(perform_ota_task, "OtaForce", 8192, (void *)saved_ip, 2, NULL, 1);
+    return task_ret;
+    
+}
+static int do_force_ota(int argc, char** argv) {
+    if(argc > 1) {
+        printf("Error: Invalid syntax. Simply type 'ota_force' with no extra arguments.\n");
+        return 1;
+    }
+
+    if(isOtaRunning == false) {
+        isOtaRunning = true;
+
+        if(force_ota_help() != pdPASS) {
+            isOtaRunning = false;
+            return 1;
+       }
+    } 
+    else {
+        printf("Error: A firmware download task is already actively processing blocks.\n");
+        return 1;
+    } 
+
+    printf("\nUser issued forced OTA Update. Downloading firmware update...\n");
+
+    return 0;
+
+}
+
+static int do_core_dump(int argc, char **argv) {
+    if(argc > 1) {
+        printf("Error: Invalid syntax. Simply type 'crash_report' with no extra arguments.\n");
+        return 1;
+    }
+
+    esp_core_dump_summary_t *sum = malloc(sizeof(esp_core_dump_summary_t));
+
+    if (sum == NULL) {
+        printf("Error: Microcontroller heap exhausted. Cannot allocate summary structure space.\n");
+        return 1;
+    }
+
+    printf("User requested core dump. Executing Core Dump Summary...\n");
+    check_panic_data(sum);
+    printf("\nDont forget to CLEAR!\n\n");
+
+    free(sum);
+    return 0;
+
+}
+
+static int do_clear_dump(int argc, char** argv) {
+    if(argc > 1) {
+        printf("Error: Invalid syntax. Simply type 'crash_clear' with no extra arguments.\n");
+        return 1;
+    }
+
+    printf("User requested clearing the core dump. Clearing the image...");
+
+
+    esp_err_t err = esp_core_dump_image_erase();
+
+    if (err == ESP_OK) {
+        printf("Cleared successfully.\n");
+    } else {
+        printf("Error: Failed to erase the core dump flash partition (0x%x).\n", err);
+    }
+
+    printf("Cleared successfully.\n");
+
+    return 0;
+}
+</file>
+
+<file path="sentinel_firmware/main/safe_mode/safe_cmd.h">
+#pragma once
+
+#include <stdbool.h>
+
+void set_ota_bool(bool val);
+void esp_cmd_conf(void);
+</file>
+
+<file path="sentinel_firmware/main/tasks/ota_task.c">
+#include "ota_task.h"
+#include "esp_log.h"
+#include "esp_http_client.h"
+#include "esp_https_ota.h"
+#include "esp_ota_ops.h"
+#include "esp_app_format.h"
+#include "esp_task_wdt.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "freertos/event_groups.h"
+
+#include <string.h>
+#include <stdio.h>
+
+#include "abstractions/abstractions.h"
+#include "ota/ota.h"
+#include "safe_mode/safe_cmd.h"
+#include "wdt/wdt.h"
+#include "ble_prov/nimble_gatt.h"
+
+
+const char *TAG = "OTA";
+const char *TAGS = "OTA Server";
+
+static bool upd_success = true; //cjhecking if it successfully updated. if not, the bit got the svr gets cleared
+
+void perform_ota_task(void *pv) {
+
+    
+
+    const char* target_ip = (pv != NULL) ? (const char*)pv : server_ip; //basically if theres an arg passed(from force ota) itll use that. if not, itll just use our normal server ip
+    assert(target_ip != NULL);
+
+    wdt_ota_conf();
+    esp_https_ota_handle_t ota_handle = NULL;
+
+
+    esp_err_t b_ret = init_ota(&ota_handle, target_ip);
+    if(b_ret != ESP_OK) {
+        set_ota_bool(false);
+        vTaskDelete(NULL);
+        return;
+    }
+
+    mutex_log('I', TAG, "Starting OTA Update Task...");
+    
+    int curr_status = get_ota_status_code(); 
+    if(updated_check(ota_handle, curr_status) != ESP_OK || curr_status == 304) {
+        mutex_log('I', TAG, "Clean exit: App is fully up to date.");
+        set_ota_bool(false);
+        vTaskDelete(NULL); // Abort handled inside updated_check, terminate safely
+        return;
+    }
+
+    char *hash_header = get_hash_header();
+    assert(hash_header != NULL);
+
+
+    ESP_ERROR_CHECK(esp_task_wdt_add(NULL));
+
+    if(strlen(hash_header) > 0) mutex_log('I', TAGS, "Server provided SHA256 checksum: %s", hash_header);
+    
+
+    mutex_log('I', TAG, "Downloading new firmware binary");
+
+    esp_err_t ret;
+    bool validated = false;
+    
+    for(;;) { //streaming data chunks for downloading and flashing
+        ret = esp_https_ota_perform(ota_handle);
+
+        if(!validated) {
+            esp_app_desc_t new_app_info;
+            if(esp_https_ota_get_img_desc(ota_handle, &new_app_info) == ESP_OK) {
+                if(validate_img_header(&new_app_info) != ESP_OK) {
+                    mutex_log('E', TAG, "Image validation failed! Aborting...");
+                    esp_https_ota_abort(ota_handle);
+                    break;
+                } 
+
+                mutex_log('I', TAG, "Header validated. Proceeding with download...");
+                validated = true;
+            }
+        }
+        
+        esp_task_wdt_reset(); //feeding the dog
+        if(ret != ESP_ERR_HTTPS_OTA_IN_PROGRESS) break;
+    }
+
+
+    if(esp_https_ota_is_complete_data_received(ota_handle)) {
+        esp_err_t ret = esp_https_ota_finish(ota_handle);
+        if(ret == ESP_OK) {
+            mutex_log('I', TAG, "Firmware Update Complete! Rebooting...");
+            esp_restart();
+        } else {
+            mutex_log('E', TAG, "OTA Finish Failed. Return code: 0x%x", ret);
+            upd_success = false;
+        }
+    } else {
+        mutex_log('E', TAG, "OTA Data Stream Failed or connection timed out.");
+        upd_success = false;
+        esp_https_ota_abort(ota_handle);
+    }
+
+    
+    set_ota_bool(false);
+    esp_task_wdt_delete(NULL);
+    vTaskDelete(NULL);
+
+
+}
+</file>
+
+<file path="sentinel_firmware/main/tasks/ota_task.h">
+#pragma once
+
+#include "ota/ota.h"
+
+void perform_ota_task(void *pv);
+</file>
+
+<file path="sentinel_firmware/main/tasks/server_task.c">
+#include "server_task.h"
+#include "ble_prov/nimble_gatt.h"
+#include "ota/ota.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include <string.h>
+
+#include "abstractions/abstractions.h"
+#include "wifi/wifi.h"
+#include "ble_prov/nimble_gatt.h"
+
+
+TaskHandle_t server_ip_handle = NULL;
+
+void server_prov_task(void *pv) {
+    for(;;) {
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+
+        vTaskDelay(pdMS_TO_TICKS(500));
+
+        mutex_log('I', "SVR", "Server IP Received.");
+        xEventGroupSetBits(app_evt_group, SVR_CONN_BIT);
+    }
+
+}
+
+
+void trigger_server_prov(const char* dyn_svr_ip) {
+    mutex_log('I', "SVR", "Trigger received IP: %s", dyn_svr_ip);
+
+    xEventGroupClearBits(app_evt_group, SVR_CONN_BIT); //clearing the bit before i copy it and then setting the bit after it copies successfully
+
+    if(server_ip_handle != NULL) xTaskNotifyGive(server_ip_handle);
+
+}
+</file>
+
+<file path="sentinel_firmware/main/tasks/server_task.h">
+#pragma once
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
+#define SVR_CONN_BIT (1 << 1)
+
+extern TaskHandle_t server_ip_handle;
+extern char server_ip[];
+
+void server_prov_task(void *pv);
+void trigger_server_prov(const char* dyn_svr_ip);
+
+
+const char* get_ip(void);
+</file>
+
+<file path="sentinel_firmware/main/tasks/w_task.c">
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "abstractions/abstractions.h"
+#include "esp_wifi.h"
+#include "string.h"
+
+
+#include "w_task.h"
+#include "wifi/wifi.h"
+
+
+TaskHandle_t wifi_task_handle = NULL;
+
+static char dyn_ssid[33];
+static char dyn_pass[85];
+
+void wifi_connect_task(void *pv) {
+    for(;;) {
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY); 
+        
+        vTaskDelay(pdMS_TO_TICKS(500)); 
+
+        mutex_log('I', "WIFI_TASK", "Credentials received. Stopping BLE and starting WiFi...");
+        
+        wifi_conf(dyn_ssid, dyn_pass);
+    }
+}
+
+void trigger_wifi_provisioning(const char* ssid, const char* pass) {
+    assert(ssid != NULL);
+    
+    strlcpy(dyn_ssid, ssid, sizeof(dyn_ssid));
+    strlcpy(dyn_pass, pass, sizeof(dyn_pass));
+
+    if (wifi_task_handle != NULL) {
+        xTaskNotifyGive(wifi_task_handle);
+    }
+}
+</file>
+
+<file path="sentinel_firmware/main/tasks/w_task.h">
+#pragma once
+
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
+extern TaskHandle_t wifi_task_handle;
+void wifi_connect_task(void *pv);
+void trigger_wifi_provisioning(const char* ssid, const char* pass);
+</file>
+
+<file path="sentinel_firmware/main/wdt/wdt.c">
+#include "wdt.h"
+#include "esp_task_wdt.h"
+#include "freertos/task.h"
+
+
+void wdt_ota_conf(void) {
+    esp_task_wdt_config_t wdt_conf = {
+        .idle_core_mask = (1 << 1),//cpu core bitmask - cpu 1 because ota task is on core 1
+        .timeout_ms = 15000,
+        .trigger_panic = true,
+    };
+
+    ESP_ERROR_CHECK(esp_task_wdt_reconfigure(&wdt_conf));
+
+}
+</file>
+
+<file path="sentinel_firmware/main/wdt/wdt.h">
+#pragma once
+
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
+
+void wdt_ota_conf(void);
+</file>
+
+<file path="sentinel_firmware/main/wifi/wifi.h">
+#include "esp_event.h"
+#pragma once
+
+#define WIFI_CONN_BIT (1 << 0)
+
+extern EventGroupHandle_t app_evt_group;
+
+void reg_wifi_events();
+void init_wifi_hardware();
+void wifi_conf(const char *dyn_ssid, const char *dyn_pass);
+</file>
+
+<file path="sentinel_firmware/main/CMakeLists.txt">
+idf_component_register(
+    SRCS "main.c"
+         "safe_mode/debug.c"
+         "safe_mode/safe_cmd.c"
+         "wdt/wdt.c"
+         "abstractions/abstractions.c"
+         "ota/ota.c"
+         "wifi/wifi.c"
+         "tasks/ota_task.c"
+         "tasks/w_task.c"
+         "tasks/server_task.c"
+         "nvs_store/nvs_store.c"
+         "ble_prov/nimble_gatt.c"
+         "ble_prov/gap_evt.c"
+         "ble_prov/prov_master.c"
+         
+
+    INCLUDE_DIRS "."
+
+    REQUIRES 
+        esp_pm
+        esp_timer
+        app_update
+        esp_system
+        espcoredump
+        freertos
+        esp_http_client
+        esp_https_ota
+        esp_wifi
+        esp_netif
+        esp_event
+        nvs_flash
+        console
+        driver
+        bt
+
+
+    EMBED_TXTFILES
+        "sentinel_cert.pem"
+)
+</file>
+
+<file path="sentinel_firmware/main/main.c">
+#include <stdio.h>
+#include <inttypes.h>
+
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "freertos/semphr.h"
+#include "esp_event.h"
+#include "freertos/event_groups.h"
+
+
+#include  "abstractions/abstractions.h"
+#include "safe_mode/debug.h"
+#include "wdt/wdt.h"
+#include "ota/ota.h"
+#include "tasks/ota_task.h"
+#include "nvs_store/nvs_store.h"
+#include "tasks/w_task.h"
+#include "tasks/server_task.h"
+#include "safe_mode/safe_cmd.h"
+#include "wifi/wifi.h"
+#include "ble_prov/prov_master.h"
+#include "esp_sntp.h"
+#include "ble_prov/nimble_gatt.h"
+
+static const char *TAG = "MAIN";
+
+void loop_validation_task(void *pv) {
+    mutex_log('I', TAG, "Verifying Boot Integrity...");
+    vTaskDelay(pdMS_TO_TICKS(2000)); //10s check. the esp gets 2s of good execution to prove its not on a boot loop
+    
+    mutex_log('I', TAG, "Device stabilized successfully. Clearing boot tracking metrics.");
+    nvs_reset(0);
+
+    vTaskDelete(NULL);
+
+}
+
+
+
+
+
+void app_main(void) {
+
+    //check if we have no boot loops first. secuity checks
+    app_evt_group = xEventGroupCreate();
+    printMutex = xSemaphoreCreateMutex();
+
+    if(init_nvs() != ESP_OK) {
+        mutex_log('E', TAG, "NVS Initialization Faillure. Going to safe mode..." );
+        activate_safe_mode();
+    }
+  
+    if(isBootLoop()) {
+        mutex_log('W', TAG, "Boot loop threshold exceeded! Activating Safe Mode.");
+        activate_safe_mode();
+        return;
+    } 
+    
+    reg_wifi_events();
+
+    init_wifi_hardware();
+    sync_time();
+
+
+    xTaskCreatePinnedToCore(loop_validation_task, "LoopValid", 4096, NULL, 1, NULL, 0);
+    esp_err_t ret = esp_ota_mark_app_valid_cancel_rollback(); 
+    if(ret != ESP_OK)  mutex_log('E', TAG, "Failed to cancel rollback (Normal if running from factory slot). rc=%d", ret);
+
+    xTaskCreatePinnedToCore(wifi_connect_task, "wifiConnect", 4096, NULL, 5, &wifi_task_handle, 1);
+
+    xTaskCreatePinnedToCore(server_prov_task, "serverConnect", 4096, NULL, 5, &server_ip_handle, 1);
+    if(ble_prov_task() != ESP_OK) {
+        mutex_log('E', TAG, "Failed to init NimBLE Provisioning Stack.");
+        return;
+    }
+
+    //gatekeeper
+    mutex_log('I', TAG, "BLE active. Waiting for Wifi BT provisioning...");
+    xEventGroupWaitBits(app_evt_group, WIFI_CONN_BIT, pdFALSE, pdTRUE, portMAX_DELAY);
+    str_nvs_set("wifi_ssid", wifi_ssid); //setting and committing changes to nvs because if the bits get set it mneans its successful
+    str_nvs_set("wifi_pass", wifi_pass);
+
+    mutex_log('I', TAG, "Wifi set. Waiting for Server BT provisioning...");
+    xEventGroupWaitBits(app_evt_group, SVR_CONN_BIT, pdFALSE, pdTRUE, portMAX_DELAY);
+    str_nvs_set("server_ip", server_ip); //committing server ip to nvs too
+
+    mutex_log('I', TAG, "We are online!");
+    
+    close_nvs();
+
+    xTaskCreatePinnedToCore(perform_ota_task, "OtaUpdateTask", 8192, NULL, 2, NULL, 1); //finally runnign ota
+
+
+ 
+}
+</file>
+
+<file path="sentinel_firmware/test_app/main/CMakeLists.txt">
+get_filename_component(ROOT_LOGIC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../main" ABSOLUTE)
+
+idf_component_register(
+    SRCS "main.c"
+         "test_ota.c"
+         "test_nvs.c"
+         "${ROOT_LOGIC_DIR}/ota/ota.c"
+         "${ROOT_LOGIC_DIR}/nvs_store/nvs_store.c"
+         "${ROOT_LOGIC_DIR}/abstractions/abstractions.c" # Add the source for abstractions too!
+    INCLUDE_DIRS "." 
+                 "${ROOT_LOGIC_DIR}"         # <--- THIS IS THE FIX. It lets ota.c see "abstractions/"
+                 "${ROOT_LOGIC_DIR}/ota" 
+                 "${ROOT_LOGIC_DIR}/nvs_store"
+                 "${ROOT_LOGIC_DIR}/abstractions"
+    REQUIRES 
+        esp_pm
+        esp_timer
+        app_update
+        esp_system
+        espcoredump
+        freertos
+        esp_http_client
+        esp_https_ota
+        esp_wifi
+        esp_netif
+        esp_event
+        nvs_flash
+    
+    PRIV_REQUIRES unity
+)
+
+target_compile_definitions(${COMPONENT_LIB} PUBLIC UNIT_TEST)
+target_link_libraries(${COMPONENT_LIB} PRIVATE "-Wl,--wrap=sentinel_ota_abort")
+</file>
+
+<file path="sentinel_firmware/test_app/main/main.c">
+#include "unity.h"
+#include "unity_test_runner.h"
+#include "freertos/FreeRTOS.h"
+
+void force_link_nvs(void);
+void force_link_ota(void);
+
+void app_main(void) {
+
+    force_link_nvs();
+    force_link_ota();
+
+
+    unity_run_menu();
+    
+    
+}
+</file>
+
+<file path="sentinel_firmware/test_app/main/partitions.csv">
+# Name,     Type, SubType, Offset,   Length,   Flags
+nvs,        data, nvs,     0x9000,   0x4000,
+phy_init,   data, phy,     0xd000,   0x1000,
+otadata,    data, ota,     0xe000,   0x2000,
+factory,    app,  factory, 0x10000,  0x180000,        
+ota_0,      app,  ota_0,   0x190000, 0x200000,       
+ota_1,      app,  ota_1,   0x390000, 0x200000,        
+coredump,   data, coredump,0x590000, 0x10000,
+</file>
+
+<file path="sentinel_firmware/test_app/main/test_nvs.c">
+#include "unity.h"
+#include "nvs_store/nvs_store.h"
+#include "nvs_flash.h"
+#include <inttypes.h>
+#include "esp_log.h"
+
+void setUp(void) { //starting from a clean slate. kinda like @BeforeEach then cleaning the db in junit integratrion testing
+    esp_err_t ret;
+
+    ret = nvs_flash_deinit();
+    TEST_ASSERT_EQUAL_INT32(ESP_ERR_NVS_NOT_INITIALIZED, ret);
+    
+    ret = nvs_flash_erase();
+
+
+    ret = init_nvs();
+    TEST_ASSERT_EQUAL_INT32(ESP_OK, ret);
+    
+    
+}
+
+void tearDown(void) 
+{
+    nvs_flash_deinit();
+}
+
+
+TEST_CASE("Boot loop detector returns TRUE after 3 sequential reboots, so we can run Safe mode", "[SAFE_MODE_TRIGGER]")
+{
+    
+    for(int i = 0; i<3; i++) nvs_increment_cb("boot_count");
+    
+    TEST_ASSERT_TRUE(isBootLoop());
+}
+
+TEST_CASE("Boot loop detector returns FALSE for LESS than 3 sequential reboots, so we can run Safe mode", "[SAFE_MODE_TRIGGER]")
+{
+    
+    nvs_increment_cb("boot_count"); //this will only be like 2. so this fits the condition
+
+    TEST_ASSERT_FALSE(isBootLoop());
+}
+
+TEST_CASE("NVS Increment CB increments it by 1 everytime its called.", "[NVS]")
+{
+    
+    int32_t mock_n1 = nvs_increment_cb("boot_count");
+    int32_t mock_n2 = nvs_increment_cb("boot_count");
+    
+   
+    TEST_ASSERT_EQUAL(1, mock_n1);
+    TEST_ASSERT_EQUAL(2, mock_n2);
+
+}
+
+
+void force_link_nvs(void) {}
+</file>
+
+<file path="sentinel_firmware/test_app/main/test_ota.c">
+#include "unity.h"
+#include "ota.h"
+#include "esp_https_ota.h"
+#include <assert.h>
+
+
+
+TEST_CASE("Updated_Check() actually stops the OTA Update if no latest binary was found.", "[OTA]")
+{
+    int mock_addr = 0;
+    esp_https_ota_handle_t mock_handle = (esp_https_ota_handle_t)&mock_addr;
+
+    esp_err_t ret = updated_check(mock_handle, 304);
+
+    TEST_ASSERT_EQUAL(ESP_OK, ret);
+}
+
+void force_link_ota(void) {}
+</file>
+
+<file path="sentinel_firmware/test_app/CMakeLists.txt">
+cmake_minimum_required(VERSION 3.16)
+
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+project(sentinel_tests)
+</file>
+
+<file path="sentinel_firmware/test_app/dependencies.lock">
+dependencies:
+  idf:
+    source:
+      type: idf
+    version: 5.5.5
+manifest_hash: b43dc52e808141ca8155d6eb5d2a199ff67551096cc0ed55cbb30d4302fe0a29
+target: esp32s3
+version: 2.0.0
+</file>
+
+<file path="sentinel_firmware/.gitignore">
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Directory metadata
+.directory
+
+# Temporary files
+*~
+*.swp
+*.swo
+*.bak
+*.tmp
+
+# Log files
+*.log
+
+# Build artifacts and directories
+**/build/
+build/
+*.o
+*.a
+*.out
+*.exe # For any host-side utilities compiled on Windows
+
+# ESP-IDF specific build outputs
+*.bin
+*.elf
+*.map
+flasher_args.json # Generated in build directory
+sdkconfig.old
+sdkconfig
+
+# ESP-IDF dependencies
+# For older versions or manual component management
+/components/.idf/
+**/components/.idf/
+# For modern ESP-IDF component manager
+managed_components/
+# If ESP-IDF tools are installed/referenced locally to the project
+.espressif/
+
+# CMake generated files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+install_manifest.txt
+CTestTestfile.cmake
+
+# Python environment files
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+*.egg-info/
+dist/
+
+# Virtual environment folders
+venv/
+.venv/
+env/
+
+# Language Servers
+.clangd/
+.ccls-cache/
+compile_commands.json
+
+# Windows specific
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# User-specific configuration files
+*.user
+*.workspace # General workspace files, can be from various tools
+*.suo       # Visual Studio Solution User Options
+*.sln.docstates # Visual Studio
+
+*.p12
+*.jks
+*.pem
+</file>
+
+<file path="sentinel_firmware/CMakeLists.txt">
+# The following lines of boilerplate have to be in your project's
+# CMakeLists in this exact order for cmake to work correctly
+cmake_minimum_required(VERSION 3.16)
+
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+# "Trim" the build. Include the minimal set of components, main, and anything it depends on.
+idf_build_set_property(MINIMAL_BUILD OFF)
+project(Sentinel-OS VERSION 1.1.0)
+</file>
+
+<file path="sentinel_firmware/dependencies.lock">
+dependencies:
+  idf:
+    source:
+      type: idf
+    version: 5.5.5
+manifest_hash: 4af82d28f21e781ac5cab45e9ab0ade6531a1957a0a7b72eb790ca1129a40d8f
+target: esp32s3
+version: 2.0.0
+</file>
+
+<file path="sentinel_firmware/partitions.csv">
+# Name,     Type, SubType, Offset,   Length,   Flags
+nvs,        data, nvs,     0x9000,   0x4000,
+phy_init,   data, phy,     0xd000,   0x1000,
+otadata,    data, ota,     0xe000,   0x2000,
+factory,    app,  factory, 0x10000,  0x180000,        
+ota_0,      app,  ota_0,   0x190000, 0x200000,       
+ota_1,      app,  ota_1,   0x390000, 0x200000,        
+coredump,   data, coredump,0x590000, 0x10000,
+</file>
+
+<file path="sentinel_firmware/pytest_hello_world.py">
+# SPDX-FileCopyrightText: 2022-2025 Espressif Systems (Shanghai) CO LTD
+# SPDX-License-Identifier: CC0-1.0
+import hashlib
+import logging
+from typing import Callable
+
+import pytest
+from pytest_embedded_idf.dut import IdfDut
+from pytest_embedded_idf.utils import idf_parametrize
+from pytest_embedded_qemu.app import QemuApp
+from pytest_embedded_qemu.dut import QemuDut
+
+
+@pytest.mark.generic
+@idf_parametrize('target', ['supported_targets', 'preview_targets'], indirect=['target'])
+def test_hello_world(dut: IdfDut, log_minimum_free_heap_size: Callable[..., None]) -> None:
+    dut.expect('Hello world!')
+    log_minimum_free_heap_size()
+
+
+@pytest.mark.host_test
+@idf_parametrize('target', ['linux'], indirect=['target'])
+def test_hello_world_linux(dut: IdfDut) -> None:
+    dut.expect('Hello world!')
+
+
+@pytest.mark.host_test
+@pytest.mark.macos
+@idf_parametrize('target', ['linux'], indirect=['target'])
+def test_hello_world_macos(dut: IdfDut) -> None:
+    dut.expect('Hello world!')
+
+
+def verify_elf_sha256_embedding(app: QemuApp, sha256_reported: str) -> None:
+    sha256 = hashlib.sha256()
+    with open(app.elf_file, 'rb') as f:
+        sha256.update(f.read())
+    sha256_expected = sha256.hexdigest()
+
+    logging.info(f'ELF file SHA256: {sha256_expected}')
+    logging.info(f'ELF file SHA256 (reported by the app): {sha256_reported}')
+
+    # the app reports only the first several hex characters of the SHA256, check that they match
+    if not sha256_expected.startswith(sha256_reported):
+        raise ValueError('ELF file SHA256 mismatch')
+
+
+@pytest.mark.host_test
+@pytest.mark.qemu
+@idf_parametrize('target', ['esp32', 'esp32c3'], indirect=['target'])
+def test_hello_world_host(app: QemuApp, dut: QemuDut) -> None:
+    sha256_reported = dut.expect(r'ELF file SHA256:\s+([a-f0-9]+)').group(1).decode('utf-8')
+    verify_elf_sha256_embedding(app, sha256_reported)
+
+    dut.expect('Hello world!')
+</file>
+
+<file path="sentinel_firmware/README.md">
+
+</file>
+
+<file path="sentinel_firmware/sdkconfig.ci">
+
+</file>
+
+<file path="sentinel_server/.idea/.gitignore">
+# Default ignored files
+/shelf/
+/workspace.xml
+# Ignored default folder with query files
+/queries/
+# Datasource local storage ignored files
+/dataSources/
+/dataSources.local.xml
+# Editor-based HTTP Client requests
+/httpRequests/
+</file>
+
+<file path="sentinel_server/.idea/compiler.xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile name="Annotation profile for sentinel-api" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.46/lombok-1.18.46.jar" />
+        </processorPath>
+        <module name="sentinel-api" />
+      </profile>
+    </annotationProcessing>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="sentinel-api" options="-parameters" />
+    </option>
+  </component>
+</project>
+</file>
+
+<file path="sentinel_server/.idea/encodings.xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="Encoding">
+    <file url="file://$PROJECT_DIR$/sentinel-api/src/main/java" charset="UTF-8" />
+  </component>
+</project>
+</file>
+
+<file path="sentinel_server/.idea/jarRepositories.xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="RemoteRepositoriesConfiguration">
+    <remote-repository>
+      <option name="id" value="central" />
+      <option name="name" value="Central Repository" />
+      <option name="url" value="https://repo.maven.apache.org/maven2" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="central" />
+      <option name="name" value="Maven Central repository" />
+      <option name="url" value="https://repo1.maven.org/maven2" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="jboss.community" />
+      <option name="name" value="JBoss Community repository" />
+      <option name="url" value="https://repository.jboss.org/nexus/content/repositories/public/" />
+    </remote-repository>
+  </component>
+</project>
+</file>
+
+<file path="sentinel_server/.idea/misc.xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ExternalStorageConfigurationManager" enabled="true" />
+  <component name="MavenProjectsManager">
+    <option name="originalFiles">
+      <list>
+        <option value="$PROJECT_DIR$/sentinel-api/pom.xml" />
+      </list>
+    </option>
+  </component>
+  <component name="ProjectRootManager" version="2" project-jdk-name="21" project-jdk-type="JavaSDK">
+    <output url="file://$PROJECT_DIR$/out" />
+  </component>
+</project>
+</file>
+
+<file path="sentinel_server/.idea/modules.xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/.idea/sentinel_server.iml" filepath="$PROJECT_DIR$/.idea/sentinel_server.iml" />
+    </modules>
+  </component>
+</project>
+</file>
+
+<file path="sentinel_server/.idea/sentinel_server.iml">
+<?xml version="1.0" encoding="UTF-8"?>
+<module type="JAVA_MODULE" version="4">
+  <component name="NewModuleRootManager" inherit-compiler-output="true">
+    <exclude-output />
+    <content url="file://$MODULE_DIR$" />
+    <orderEntry type="inheritedJdk" />
+    <orderEntry type="sourceFolder" forTests="false" />
+  </component>
+</module>
+</file>
+
+<file path="sentinel_server/.idea/vcs.xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="VcsDirectoryMappings">
+    <mapping directory="$PROJECT_DIR$/.." vcs="Git" />
+  </component>
+</project>
+</file>
+
+<file path="sentinel_server/sentinel-api/.mvn/wrapper/maven-wrapper.properties">
+wrapperVersion=3.3.4
+distributionType=only-script
+distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip
+</file>
+
+<file path="sentinel_server/sentinel-api/src/main/java/com/sentinel/api/FileNotFoundException.java">
+package com.sentinel.api;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+@ResponseStatus(value = HttpStatus.NOT_FOUND, reason = "Firmware binary not found.")
+public class FileNotFoundException extends RuntimeException {
+    public FileNotFoundException(String message) {
+        super(message);
+    }
+}
+</file>
+
+<file path="sentinel_server/sentinel-api/src/main/java/com/sentinel/api/OTAController.java">
+package com.sentinel.api;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/ota")
+public class OTAController {
+
+    private final OTAService service;
+
+    @GetMapping("/check")
+    public ResponseEntity<Resource> downloadFirmware(@RequestParam("ver") String curr_ver) throws Exception {
+        OTAWrapper otaData = service.getBinaryIfUpdated(curr_ver);
+
+        if(otaData == null) return ResponseEntity.status(HttpStatus.NOT_MODIFIED).build(); //304
+
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header("X-Sentinel-Hash", otaData.sha_hash()).body(otaData.resource());
+    }
+
+
+
+}
+</file>
+
+<file path="sentinel_server/sentinel-api/src/main/java/com/sentinel/api/OTAService.java">
+package com.sentinel.api;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
+import org.apache.logging.log4j.message.Message;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.stereotype.Service;
+
+import java.io.File;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+import java.util.stream.Stream;
+
+import static org.springframework.security.config.http.MatcherType.path;
+
+@Service
+public class OTAService {
+
+    @Value("${sentinel.firmware.bin-dir}")
+    private String BIN_DIR;
+
+    public OTAWrapper getBinaryIfUpdated(String curr_ver) throws Exception {
+        //we have to check for updates and scan for newest bin file first
+        Path l_path = getLatestFirmwarePath();
+
+        //get path based on ver
+        String fileName = l_path.getFileName().toString();
+
+        String baseName = fileName.substring(0, fileName.lastIndexOf('.'));
+
+        String l_ver = baseName.substring(baseName.lastIndexOf('v') + 1); //starts at sentinel_v
+
+        System.out.println("DEBUG: Server thinks latest version is: [" + l_ver + "]");
+        System.out.println("DEBUG: ESP32 says it is running: [" + curr_ver + "]");
+
+        if(curr_ver.trim().equals(l_ver.trim())) {
+            return null;
+        }
+
+        File bin_f = l_path.toFile(); //file obj
+        String hash = calc_sha256(l_path);
+
+        Resource resource = new FileSystemResource(bin_f);
+        return new OTAWrapper(resource, hash);
+    }
+
+    public String calc_sha256(Path path) throws Exception {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+
+        //opening an IS, and feeding it to sha
+        try(InputStream is = Files.newInputStream(path)) {
+            byte[] buf = new byte[8192]; //8kb per chunk
+            int bytes_read;
+            while((bytes_read = is.read(buf)) != -1) {
+                digest.update(buf, 0, bytes_read); //feeding to sha!
+            }
+        }
+        return HexFormat.of().formatHex(digest.digest());
+
+    }
+
+    private Path getLatestFirmwarePath() throws Exception {
+        Path binPath = Path.of(BIN_DIR);
+
+        try(Stream<Path> stream = Files.list(binPath)) {
+            return stream.filter(Files::isRegularFile)
+                    .filter(path -> path.toString().endsWith(".bin"))
+                    .max(java.util.Comparator.comparingLong(path -> path.toFile().lastModified()))
+                    .orElseThrow(() -> new FileNotFoundException("Firmware binaries not found."));
+
+        }
+
+    }
+
+
+
+
+
+}
+</file>
+
+<file path="sentinel_server/sentinel-api/src/main/java/com/sentinel/api/OTAWrapper.java">
+package com.sentinel.api;
+
+import org.springframework.core.io.Resource;
+
+public record OTAWrapper(Resource resource, String sha_hash) {
+}
+</file>
+
+<file path="sentinel_server/sentinel-api/src/main/java/com/sentinel/api/SecurityConfig.java">
+package com.sentinel.api;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig { //basically says whos allowed to do whgat. literally access control/config for security
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        return http.csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/ota/**").permitAll() // OTA is open
+                        .anyRequest().authenticated()               // Everything else is locked
+                )
+
+                .httpBasic(Customizer.withDefaults())
+                .build();
+    }
+}
+</file>
+
+<file path="sentinel_server/sentinel-api/src/main/java/com/sentinel/api/SentinelApiApplication.java">
+package com.sentinel.api;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class SentinelApiApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(SentinelApiApplication.class, args);
+	}
+
+}
+</file>
+
+<file path="sentinel_server/sentinel-api/src/main/java/com/sentinel/api/UpdateCheckResponse.java">
+package com.sentinel.api;
+
+public record UpdateCheckResponse(boolean updateAvail,
+                                  String latestVer,
+                                  long fileSize,
+                                  String sha_hash) {
+}
+</file>
+
+<file path="sentinel_server/sentinel-api/src/main/resources/application.properties">
+spring.application.name=sentinel-api
+server.port=8443
+
+debug=false
+
+# Define the bundle
+spring.ssl.bundle.jks.sentinel-bundle.key-store.location=classpath:keystore.p12
+spring.ssl.bundle.jks.sentinel-bundle.key-store.password=${SERVER_PASS}
+spring.ssl.bundle.jks.sentinel-bundle.key-store.type=PKCS12
+spring.ssl.bundle.jks.sentinel-bundle.key-alias=sentinel
+
+# Point the server to use that bundle
+server.ssl.bundle=sentinel-bundle
+
+# Firmware path
+sentinel.firmware.bin-dir=${BIN_PATH:../firmware_binaries/}
+</file>
+
+<file path="sentinel_server/sentinel-api/src/test/java/com/sentinel/api/SentinelApiApplicationTests.java">
+package com.sentinel.api;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class SentinelApiApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}
+</file>
+
+<file path="sentinel_server/sentinel-api/.gitattributes">
+/mvnw text eol=lf
+*.cmd text eol=crlf
+</file>
+
+<file path="sentinel_server/sentinel-api/.gitignore">
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+</file>
+
+<file path="sentinel_server/sentinel-api/mvnw">
+#!/bin/sh
+# ----------------------------------------------------------------------------
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+# ----------------------------------------------------------------------------
+
+# ----------------------------------------------------------------------------
+# Apache Maven Wrapper startup batch script, version 3.3.4
+#
+# Optional ENV vars
+# -----------------
+#   JAVA_HOME - location of a JDK home dir, required when download maven via java source
+#   MVNW_REPOURL - repo url base for downloading maven distribution
+#   MVNW_USERNAME/MVNW_PASSWORD - user and password for downloading maven
+#   MVNW_VERBOSE - true: enable verbose log; debug: trace the mvnw script; others: silence the output
+# ----------------------------------------------------------------------------
+
+set -euf
+[ "${MVNW_VERBOSE-}" != debug ] || set -x
+
+# OS specific support.
+native_path() { printf %s\\n "$1"; }
+case "$(uname)" in
+CYGWIN* | MINGW*)
+  [ -z "${JAVA_HOME-}" ] || JAVA_HOME="$(cygpath --unix "$JAVA_HOME")"
+  native_path() { cygpath --path --windows "$1"; }
+  ;;
+esac
+
+# set JAVACMD and JAVACCMD
+set_java_home() {
+  # For Cygwin and MinGW, ensure paths are in Unix format before anything is touched
+  if [ -n "${JAVA_HOME-}" ]; then
+    if [ -x "$JAVA_HOME/jre/sh/java" ]; then
+      # IBM's JDK on AIX uses strange locations for the executables
+      JAVACMD="$JAVA_HOME/jre/sh/java"
+      JAVACCMD="$JAVA_HOME/jre/sh/javac"
+    else
+      JAVACMD="$JAVA_HOME/bin/java"
+      JAVACCMD="$JAVA_HOME/bin/javac"
+
+      if [ ! -x "$JAVACMD" ] || [ ! -x "$JAVACCMD" ]; then
+        echo "The JAVA_HOME environment variable is not defined correctly, so mvnw cannot run." >&2
+        echo "JAVA_HOME is set to \"$JAVA_HOME\", but \"\$JAVA_HOME/bin/java\" or \"\$JAVA_HOME/bin/javac\" does not exist." >&2
+        return 1
+      fi
+    fi
+  else
+    JAVACMD="$(
+      'set' +e
+      'unset' -f command 2>/dev/null
+      'command' -v java
+    )" || :
+    JAVACCMD="$(
+      'set' +e
+      'unset' -f command 2>/dev/null
+      'command' -v javac
+    )" || :
+
+    if [ ! -x "${JAVACMD-}" ] || [ ! -x "${JAVACCMD-}" ]; then
+      echo "The java/javac command does not exist in PATH nor is JAVA_HOME set, so mvnw cannot run." >&2
+      return 1
+    fi
+  fi
+}
+
+# hash string like Java String::hashCode
+hash_string() {
+  str="${1:-}" h=0
+  while [ -n "$str" ]; do
+    char="${str%"${str#?}"}"
+    h=$(((h * 31 + $(LC_CTYPE=C printf %d "'$char")) % 4294967296))
+    str="${str#?}"
+  done
+  printf %x\\n $h
+}
+
+verbose() { :; }
+[ "${MVNW_VERBOSE-}" != true ] || verbose() { printf %s\\n "${1-}"; }
+
+die() {
+  printf %s\\n "$1" >&2
+  exit 1
+}
+
+trim() {
+  # MWRAPPER-139:
+  #   Trims trailing and leading whitespace, carriage returns, tabs, and linefeeds.
+  #   Needed for removing poorly interpreted newline sequences when running in more
+  #   exotic environments such as mingw bash on Windows.
+  printf "%s" "${1}" | tr -d '[:space:]'
+}
+
+scriptDir="$(dirname "$0")"
+scriptName="$(basename "$0")"
+
+# parse distributionUrl and optional distributionSha256Sum, requires .mvn/wrapper/maven-wrapper.properties
+while IFS="=" read -r key value; do
+  case "${key-}" in
+  distributionUrl) distributionUrl=$(trim "${value-}") ;;
+  distributionSha256Sum) distributionSha256Sum=$(trim "${value-}") ;;
+  esac
+done <"$scriptDir/.mvn/wrapper/maven-wrapper.properties"
+[ -n "${distributionUrl-}" ] || die "cannot read distributionUrl property in $scriptDir/.mvn/wrapper/maven-wrapper.properties"
+
+case "${distributionUrl##*/}" in
+maven-mvnd-*bin.*)
+  MVN_CMD=mvnd.sh _MVNW_REPO_PATTERN=/maven/mvnd/
+  case "${PROCESSOR_ARCHITECTURE-}${PROCESSOR_ARCHITEW6432-}:$(uname -a)" in
+  *AMD64:CYGWIN* | *AMD64:MINGW*) distributionPlatform=windows-amd64 ;;
+  :Darwin*x86_64) distributionPlatform=darwin-amd64 ;;
+  :Darwin*arm64) distributionPlatform=darwin-aarch64 ;;
+  :Linux*x86_64*) distributionPlatform=linux-amd64 ;;
+  *)
+    echo "Cannot detect native platform for mvnd on $(uname)-$(uname -m), use pure java version" >&2
+    distributionPlatform=linux-amd64
+    ;;
+  esac
+  distributionUrl="${distributionUrl%-bin.*}-$distributionPlatform.zip"
+  ;;
+maven-mvnd-*) MVN_CMD=mvnd.sh _MVNW_REPO_PATTERN=/maven/mvnd/ ;;
+*) MVN_CMD="mvn${scriptName#mvnw}" _MVNW_REPO_PATTERN=/org/apache/maven/ ;;
+esac
+
+# apply MVNW_REPOURL and calculate MAVEN_HOME
+# maven home pattern: ~/.m2/wrapper/dists/{apache-maven-<version>,maven-mvnd-<version>-<platform>}/<hash>
+[ -z "${MVNW_REPOURL-}" ] || distributionUrl="$MVNW_REPOURL$_MVNW_REPO_PATTERN${distributionUrl#*"$_MVNW_REPO_PATTERN"}"
+distributionUrlName="${distributionUrl##*/}"
+distributionUrlNameMain="${distributionUrlName%.*}"
+distributionUrlNameMain="${distributionUrlNameMain%-bin}"
+MAVEN_USER_HOME="${MAVEN_USER_HOME:-${HOME}/.m2}"
+MAVEN_HOME="${MAVEN_USER_HOME}/wrapper/dists/${distributionUrlNameMain-}/$(hash_string "$distributionUrl")"
+
+exec_maven() {
+  unset MVNW_VERBOSE MVNW_USERNAME MVNW_PASSWORD MVNW_REPOURL || :
+  exec "$MAVEN_HOME/bin/$MVN_CMD" "$@" || die "cannot exec $MAVEN_HOME/bin/$MVN_CMD"
+}
+
+if [ -d "$MAVEN_HOME" ]; then
+  verbose "found existing MAVEN_HOME at $MAVEN_HOME"
+  exec_maven "$@"
+fi
+
+case "${distributionUrl-}" in
+*?-bin.zip | *?maven-mvnd-?*-?*.zip) ;;
+*) die "distributionUrl is not valid, must match *-bin.zip or maven-mvnd-*.zip, but found '${distributionUrl-}'" ;;
+esac
+
+# prepare tmp dir
+if TMP_DOWNLOAD_DIR="$(mktemp -d)" && [ -d "$TMP_DOWNLOAD_DIR" ]; then
+  clean() { rm -rf -- "$TMP_DOWNLOAD_DIR"; }
+  trap clean HUP INT TERM EXIT
+else
+  die "cannot create temp dir"
+fi
+
+mkdir -p -- "${MAVEN_HOME%/*}"
+
+# Download and Install Apache Maven
+verbose "Couldn't find MAVEN_HOME, downloading and installing it ..."
+verbose "Downloading from: $distributionUrl"
+verbose "Downloading to: $TMP_DOWNLOAD_DIR/$distributionUrlName"
+
+# select .zip or .tar.gz
+if ! command -v unzip >/dev/null; then
+  distributionUrl="${distributionUrl%.zip}.tar.gz"
+  distributionUrlName="${distributionUrl##*/}"
+fi
+
+# verbose opt
+__MVNW_QUIET_WGET=--quiet __MVNW_QUIET_CURL=--silent __MVNW_QUIET_UNZIP=-q __MVNW_QUIET_TAR=''
+[ "${MVNW_VERBOSE-}" != true ] || __MVNW_QUIET_WGET='' __MVNW_QUIET_CURL='' __MVNW_QUIET_UNZIP='' __MVNW_QUIET_TAR=v
+
+# normalize http auth
+case "${MVNW_PASSWORD:+has-password}" in
+'') MVNW_USERNAME='' MVNW_PASSWORD='' ;;
+has-password) [ -n "${MVNW_USERNAME-}" ] || MVNW_USERNAME='' MVNW_PASSWORD='' ;;
+esac
+
+if [ -z "${MVNW_USERNAME-}" ] && command -v wget >/dev/null; then
+  verbose "Found wget ... using wget"
+  wget ${__MVNW_QUIET_WGET:+"$__MVNW_QUIET_WGET"} "$distributionUrl" -O "$TMP_DOWNLOAD_DIR/$distributionUrlName" || die "wget: Failed to fetch $distributionUrl"
+elif [ -z "${MVNW_USERNAME-}" ] && command -v curl >/dev/null; then
+  verbose "Found curl ... using curl"
+  curl ${__MVNW_QUIET_CURL:+"$__MVNW_QUIET_CURL"} -f -L -o "$TMP_DOWNLOAD_DIR/$distributionUrlName" "$distributionUrl" || die "curl: Failed to fetch $distributionUrl"
+elif set_java_home; then
+  verbose "Falling back to use Java to download"
+  javaSource="$TMP_DOWNLOAD_DIR/Downloader.java"
+  targetZip="$TMP_DOWNLOAD_DIR/$distributionUrlName"
+  cat >"$javaSource" <<-END
+	public class Downloader extends java.net.Authenticator
+	{
+	  protected java.net.PasswordAuthentication getPasswordAuthentication()
+	  {
+	    return new java.net.PasswordAuthentication( System.getenv( "MVNW_USERNAME" ), System.getenv( "MVNW_PASSWORD" ).toCharArray() );
+	  }
+	  public static void main( String[] args ) throws Exception
+	  {
+	    setDefault( new Downloader() );
+	    java.nio.file.Files.copy( java.net.URI.create( args[0] ).toURL().openStream(), java.nio.file.Paths.get( args[1] ).toAbsolutePath().normalize() );
+	  }
+	}
+	END
+  # For Cygwin/MinGW, switch paths to Windows format before running javac and java
+  verbose " - Compiling Downloader.java ..."
+  "$(native_path "$JAVACCMD")" "$(native_path "$javaSource")" || die "Failed to compile Downloader.java"
+  verbose " - Running Downloader.java ..."
+  "$(native_path "$JAVACMD")" -cp "$(native_path "$TMP_DOWNLOAD_DIR")" Downloader "$distributionUrl" "$(native_path "$targetZip")"
+fi
+
+# If specified, validate the SHA-256 sum of the Maven distribution zip file
+if [ -n "${distributionSha256Sum-}" ]; then
+  distributionSha256Result=false
+  if [ "$MVN_CMD" = mvnd.sh ]; then
+    echo "Checksum validation is not supported for maven-mvnd." >&2
+    echo "Please disable validation by removing 'distributionSha256Sum' from your maven-wrapper.properties." >&2
+    exit 1
+  elif command -v sha256sum >/dev/null; then
+    if echo "$distributionSha256Sum  $TMP_DOWNLOAD_DIR/$distributionUrlName" | sha256sum -c - >/dev/null 2>&1; then
+      distributionSha256Result=true
+    fi
+  elif command -v shasum >/dev/null; then
+    if echo "$distributionSha256Sum  $TMP_DOWNLOAD_DIR/$distributionUrlName" | shasum -a 256 -c >/dev/null 2>&1; then
+      distributionSha256Result=true
+    fi
+  else
+    echo "Checksum validation was requested but neither 'sha256sum' or 'shasum' are available." >&2
+    echo "Please install either command, or disable validation by removing 'distributionSha256Sum' from your maven-wrapper.properties." >&2
+    exit 1
+  fi
+  if [ $distributionSha256Result = false ]; then
+    echo "Error: Failed to validate Maven distribution SHA-256, your Maven distribution might be compromised." >&2
+    echo "If you updated your Maven version, you need to update the specified distributionSha256Sum property." >&2
+    exit 1
+  fi
+fi
+
+# unzip and move
+if command -v unzip >/dev/null; then
+  unzip ${__MVNW_QUIET_UNZIP:+"$__MVNW_QUIET_UNZIP"} "$TMP_DOWNLOAD_DIR/$distributionUrlName" -d "$TMP_DOWNLOAD_DIR" || die "failed to unzip"
+else
+  tar xzf${__MVNW_QUIET_TAR:+"$__MVNW_QUIET_TAR"} "$TMP_DOWNLOAD_DIR/$distributionUrlName" -C "$TMP_DOWNLOAD_DIR" || die "failed to untar"
+fi
+
+# Find the actual extracted directory name (handles snapshots where filename != directory name)
+actualDistributionDir=""
+
+# First try the expected directory name (for regular distributions)
+if [ -d "$TMP_DOWNLOAD_DIR/$distributionUrlNameMain" ]; then
+  if [ -f "$TMP_DOWNLOAD_DIR/$distributionUrlNameMain/bin/$MVN_CMD" ]; then
+    actualDistributionDir="$distributionUrlNameMain"
+  fi
+fi
+
+# If not found, search for any directory with the Maven executable (for snapshots)
+if [ -z "$actualDistributionDir" ]; then
+  # enable globbing to iterate over items
+  set +f
+  for dir in "$TMP_DOWNLOAD_DIR"/*; do
+    if [ -d "$dir" ]; then
+      if [ -f "$dir/bin/$MVN_CMD" ]; then
+        actualDistributionDir="$(basename "$dir")"
+        break
+      fi
+    fi
+  done
+  set -f
+fi
+
+if [ -z "$actualDistributionDir" ]; then
+  verbose "Contents of $TMP_DOWNLOAD_DIR:"
+  verbose "$(ls -la "$TMP_DOWNLOAD_DIR")"
+  die "Could not find Maven distribution directory in extracted archive"
+fi
+
+verbose "Found extracted Maven distribution directory: $actualDistributionDir"
+printf %s\\n "$distributionUrl" >"$TMP_DOWNLOAD_DIR/$actualDistributionDir/mvnw.url"
+mv -- "$TMP_DOWNLOAD_DIR/$actualDistributionDir" "$MAVEN_HOME" || [ -d "$MAVEN_HOME" ] || die "fail to move MAVEN_HOME"
+
+clean || :
+exec_maven "$@"
+</file>
+
+<file path="sentinel_server/sentinel-api/mvnw.cmd">
+<# : batch portion
+@REM ----------------------------------------------------------------------------
+@REM Licensed to the Apache Software Foundation (ASF) under one
+@REM or more contributor license agreements.  See the NOTICE file
+@REM distributed with this work for additional information
+@REM regarding copyright ownership.  The ASF licenses this file
+@REM to you under the Apache License, Version 2.0 (the
+@REM "License"); you may not use this file except in compliance
+@REM with the License.  You may obtain a copy of the License at
+@REM
+@REM    http://www.apache.org/licenses/LICENSE-2.0
+@REM
+@REM Unless required by applicable law or agreed to in writing,
+@REM software distributed under the License is distributed on an
+@REM "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+@REM KIND, either express or implied.  See the License for the
+@REM specific language governing permissions and limitations
+@REM under the License.
+@REM ----------------------------------------------------------------------------
+
+@REM ----------------------------------------------------------------------------
+@REM Apache Maven Wrapper startup batch script, version 3.3.4
+@REM
+@REM Optional ENV vars
+@REM   MVNW_REPOURL - repo url base for downloading maven distribution
+@REM   MVNW_USERNAME/MVNW_PASSWORD - user and password for downloading maven
+@REM   MVNW_VERBOSE - true: enable verbose log; others: silence the output
+@REM ----------------------------------------------------------------------------
+
+@IF "%__MVNW_ARG0_NAME__%"=="" (SET __MVNW_ARG0_NAME__=%~nx0)
+@SET __MVNW_CMD__=
+@SET __MVNW_ERROR__=
+@SET __MVNW_PSMODULEP_SAVE=%PSModulePath%
+@SET PSModulePath=
+@FOR /F "usebackq tokens=1* delims==" %%A IN (`powershell -noprofile "& {$scriptDir='%~dp0'; $script='%__MVNW_ARG0_NAME__%'; icm -ScriptBlock ([Scriptblock]::Create((Get-Content -Raw '%~f0'))) -NoNewScope}"`) DO @(
+  IF "%%A"=="MVN_CMD" (set __MVNW_CMD__=%%B) ELSE IF "%%B"=="" (echo %%A) ELSE (echo %%A=%%B)
+)
+@SET PSModulePath=%__MVNW_PSMODULEP_SAVE%
+@SET __MVNW_PSMODULEP_SAVE=
+@SET __MVNW_ARG0_NAME__=
+@SET MVNW_USERNAME=
+@SET MVNW_PASSWORD=
+@IF NOT "%__MVNW_CMD__%"=="" ("%__MVNW_CMD__%" %*)
+@echo Cannot start maven from wrapper >&2 && exit /b 1
+@GOTO :EOF
+: end batch / begin powershell #>
+
+$ErrorActionPreference = "Stop"
+if ($env:MVNW_VERBOSE -eq "true") {
+  $VerbosePreference = "Continue"
+}
+
+# calculate distributionUrl, requires .mvn/wrapper/maven-wrapper.properties
+$distributionUrl = (Get-Content -Raw "$scriptDir/.mvn/wrapper/maven-wrapper.properties" | ConvertFrom-StringData).distributionUrl
+if (!$distributionUrl) {
+  Write-Error "cannot read distributionUrl property in $scriptDir/.mvn/wrapper/maven-wrapper.properties"
+}
+
+switch -wildcard -casesensitive ( $($distributionUrl -replace '^.*/','') ) {
+  "maven-mvnd-*" {
+    $USE_MVND = $true
+    $distributionUrl = $distributionUrl -replace '-bin\.[^.]*$',"-windows-amd64.zip"
+    $MVN_CMD = "mvnd.cmd"
+    break
+  }
+  default {
+    $USE_MVND = $false
+    $MVN_CMD = $script -replace '^mvnw','mvn'
+    break
+  }
+}
+
+# apply MVNW_REPOURL and calculate MAVEN_HOME
+# maven home pattern: ~/.m2/wrapper/dists/{apache-maven-<version>,maven-mvnd-<version>-<platform>}/<hash>
+if ($env:MVNW_REPOURL) {
+  $MVNW_REPO_PATTERN = if ($USE_MVND -eq $False) { "/org/apache/maven/" } else { "/maven/mvnd/" }
+  $distributionUrl = "$env:MVNW_REPOURL$MVNW_REPO_PATTERN$($distributionUrl -replace "^.*$MVNW_REPO_PATTERN",'')"
+}
+$distributionUrlName = $distributionUrl -replace '^.*/',''
+$distributionUrlNameMain = $distributionUrlName -replace '\.[^.]*$','' -replace '-bin$',''
+
+$MAVEN_M2_PATH = "$HOME/.m2"
+if ($env:MAVEN_USER_HOME) {
+  $MAVEN_M2_PATH = "$env:MAVEN_USER_HOME"
+}
+
+if (-not (Test-Path -Path $MAVEN_M2_PATH)) {
+    New-Item -Path $MAVEN_M2_PATH -ItemType Directory | Out-Null
+}
+
+$MAVEN_WRAPPER_DISTS = $null
+if ((Get-Item $MAVEN_M2_PATH).Target[0] -eq $null) {
+  $MAVEN_WRAPPER_DISTS = "$MAVEN_M2_PATH/wrapper/dists"
+} else {
+  $MAVEN_WRAPPER_DISTS = (Get-Item $MAVEN_M2_PATH).Target[0] + "/wrapper/dists"
+}
+
+$MAVEN_HOME_PARENT = "$MAVEN_WRAPPER_DISTS/$distributionUrlNameMain"
+$MAVEN_HOME_NAME = ([System.Security.Cryptography.SHA256]::Create().ComputeHash([byte[]][char[]]$distributionUrl) | ForEach-Object {$_.ToString("x2")}) -join ''
+$MAVEN_HOME = "$MAVEN_HOME_PARENT/$MAVEN_HOME_NAME"
+
+if (Test-Path -Path "$MAVEN_HOME" -PathType Container) {
+  Write-Verbose "found existing MAVEN_HOME at $MAVEN_HOME"
+  Write-Output "MVN_CMD=$MAVEN_HOME/bin/$MVN_CMD"
+  exit $?
+}
+
+if (! $distributionUrlNameMain -or ($distributionUrlName -eq $distributionUrlNameMain)) {
+  Write-Error "distributionUrl is not valid, must end with *-bin.zip, but found $distributionUrl"
+}
+
+# prepare tmp dir
+$TMP_DOWNLOAD_DIR_HOLDER = New-TemporaryFile
+$TMP_DOWNLOAD_DIR = New-Item -Itemtype Directory -Path "$TMP_DOWNLOAD_DIR_HOLDER.dir"
+$TMP_DOWNLOAD_DIR_HOLDER.Delete() | Out-Null
+trap {
+  if ($TMP_DOWNLOAD_DIR.Exists) {
+    try { Remove-Item $TMP_DOWNLOAD_DIR -Recurse -Force | Out-Null }
+    catch { Write-Warning "Cannot remove $TMP_DOWNLOAD_DIR" }
+  }
+}
+
+New-Item -Itemtype Directory -Path "$MAVEN_HOME_PARENT" -Force | Out-Null
+
+# Download and Install Apache Maven
+Write-Verbose "Couldn't find MAVEN_HOME, downloading and installing it ..."
+Write-Verbose "Downloading from: $distributionUrl"
+Write-Verbose "Downloading to: $TMP_DOWNLOAD_DIR/$distributionUrlName"
+
+$webclient = New-Object System.Net.WebClient
+if ($env:MVNW_USERNAME -and $env:MVNW_PASSWORD) {
+  $webclient.Credentials = New-Object System.Net.NetworkCredential($env:MVNW_USERNAME, $env:MVNW_PASSWORD)
+}
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$webclient.DownloadFile($distributionUrl, "$TMP_DOWNLOAD_DIR/$distributionUrlName") | Out-Null
+
+# If specified, validate the SHA-256 sum of the Maven distribution zip file
+$distributionSha256Sum = (Get-Content -Raw "$scriptDir/.mvn/wrapper/maven-wrapper.properties" | ConvertFrom-StringData).distributionSha256Sum
+if ($distributionSha256Sum) {
+  if ($USE_MVND) {
+    Write-Error "Checksum validation is not supported for maven-mvnd. `nPlease disable validation by removing 'distributionSha256Sum' from your maven-wrapper.properties."
+  }
+  Import-Module $PSHOME\Modules\Microsoft.PowerShell.Utility -Function Get-FileHash
+  if ((Get-FileHash "$TMP_DOWNLOAD_DIR/$distributionUrlName" -Algorithm SHA256).Hash.ToLower() -ne $distributionSha256Sum) {
+    Write-Error "Error: Failed to validate Maven distribution SHA-256, your Maven distribution might be compromised. If you updated your Maven version, you need to update the specified distributionSha256Sum property."
+  }
+}
+
+# unzip and move
+Expand-Archive "$TMP_DOWNLOAD_DIR/$distributionUrlName" -DestinationPath "$TMP_DOWNLOAD_DIR" | Out-Null
+
+# Find the actual extracted directory name (handles snapshots where filename != directory name)
+$actualDistributionDir = ""
+
+# First try the expected directory name (for regular distributions)
+$expectedPath = Join-Path "$TMP_DOWNLOAD_DIR" "$distributionUrlNameMain"
+$expectedMvnPath = Join-Path "$expectedPath" "bin/$MVN_CMD"
+if ((Test-Path -Path $expectedPath -PathType Container) -and (Test-Path -Path $expectedMvnPath -PathType Leaf)) {
+  $actualDistributionDir = $distributionUrlNameMain
+}
+
+# If not found, search for any directory with the Maven executable (for snapshots)
+if (!$actualDistributionDir) {
+  Get-ChildItem -Path "$TMP_DOWNLOAD_DIR" -Directory | ForEach-Object {
+    $testPath = Join-Path $_.FullName "bin/$MVN_CMD"
+    if (Test-Path -Path $testPath -PathType Leaf) {
+      $actualDistributionDir = $_.Name
+    }
+  }
+}
+
+if (!$actualDistributionDir) {
+  Write-Error "Could not find Maven distribution directory in extracted archive"
+}
+
+Write-Verbose "Found extracted Maven distribution directory: $actualDistributionDir"
+Rename-Item -Path "$TMP_DOWNLOAD_DIR/$actualDistributionDir" -NewName $MAVEN_HOME_NAME | Out-Null
+try {
+  Move-Item -Path "$TMP_DOWNLOAD_DIR/$MAVEN_HOME_NAME" -Destination $MAVEN_HOME_PARENT | Out-Null
+} catch {
+  if (! (Test-Path -Path "$MAVEN_HOME" -PathType Container)) {
+    Write-Error "fail to move MAVEN_HOME"
+  }
+} finally {
+  try { Remove-Item $TMP_DOWNLOAD_DIR -Recurse -Force | Out-Null }
+  catch { Write-Warning "Cannot remove $TMP_DOWNLOAD_DIR" }
+}
+
+Write-Output "MVN_CMD=$MAVEN_HOME/bin/$MVN_CMD"
+</file>
+
+<file path="sentinel_server/sentinel-api/pom.xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.1.0</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+	<groupId>com.sentinel</groupId>
+	<artifactId>sentinel-api</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name/>
+	<description/>
+	<url/>
+	<licenses>
+		<license/>
+	</licenses>
+	<developers>
+		<developer/>
+	</developers>
+	<scm>
+		<connection/>
+		<developerConnection/>
+		<tag/>
+		<url/>
+	</scm>
+	<properties>
+		<java.version>21</java.version>
+	</properties>
+	<dependencies>
+		<!-- 1. The Core Security Framework (Required for SecurityConfig) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+
+		<!-- 2. OAuth2 Resource Server & JWT Support (Required for .oauth2ResourceServer) -->
+		<!-- This provides the logic to validate JWT tokens automatically -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+		</dependency>
+
+		<!-- 3. Web Support (Required for your REST Controllers) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+
+		<!-- Optional: Validation (Recommended for @Valid tags in DTOs) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+				<configuration>
+					<excludes>
+						<exclude>
+							<groupId>org.projectlombok</groupId>
+							<artifactId>lombok</artifactId>
+						</exclude>
+					</excludes>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>default-compile</id>
+						<phase>compile</phase>
+						<goals>
+							<goal>compile</goal>
+						</goals>
+						<configuration>
+							<annotationProcessorPaths>
+								<path>
+									<groupId>org.projectlombok</groupId>
+									<artifactId>lombok</artifactId>
+								</path>
+							</annotationProcessorPaths>
+						</configuration>
+					</execution>
+					<execution>
+						<id>default-testCompile</id>
+						<phase>test-compile</phase>
+						<goals>
+							<goal>testCompile</goal>
+						</goals>
+						<configuration>
+							<annotationProcessorPaths>
+								<path>
+									<groupId>org.projectlombok</groupId>
+									<artifactId>lombok</artifactId>
+								</path>
+							</annotationProcessorPaths>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>
+</file>
+
+<file path="sentinel_server/sentinel-api/sentinel_cert.pem">
+-----BEGIN CERTIFICATE-----
+MIIDYzCCAkugAwIBAgIIXocon6kOqN0wDQYJKoZIhvcNAQEMBQAwYDELMAkGA1UE
+BhMCT1MxCzAJBgNVBAgTAk9TMQswCQYDVQQHEwJPUzERMA8GA1UEChMIU2VudGlu
+ZWwxETAPBgNVBAsTCFNlbnRpbmVsMREwDwYDVQQDEwhTZW50aW5lbDAeFw0yNjA4
+MTEwMDEzMTdaFw0zNjA4MDgwMDEzMTdaMGAxCzAJBgNVBAYTAk9TMQswCQYDVQQI
+EwJPUzELMAkGA1UEBxMCT1MxETAPBgNVBAoTCFNlbnRpbmVsMREwDwYDVQQLEwhT
+ZW50aW5lbDERMA8GA1UEAxMIU2VudGluZWwwggEiMA0GCSqGSIb3DQEBAQUAA4IB
+DwAwggEKAoIBAQC3cHsV1hHxlLMSJV6jRnoPyILWgVq7dvi+TMrnJzsMJua18vVm
+zQ5O28cZQo/q598KUacBgGqeRnVZWrI3B7PLP/jhS8Lxl3j7xPwT/aLp8fxr4BLE
+4nwMCpM0/tP1YBlEbQ6vd/FeNn1g+Dx6nCi+QR5j8vZbwA6g+yrqqUOABmi5H00x
+EOe1yI8pNYVr0Mv5G+f/gK8kkVu0kiiqmqeYM3GCkJxxg4ovGJkGv9r3PZgDcWom
+dYH5nQVrO1KeWWzRuyU/UeUX00EsalXi0sML87h3/qZHWOT84kEnq048PCaXItSv
+h8jRzPeaRL0io932wt0bkMg/r1+HxqInMUiLAgMBAAGjITAfMB0GA1UdDgQWBBQE
+MCji5GpUXEgMpHx3dN66rr6koTANBgkqhkiG9w0BAQwFAAOCAQEAiBKSh1lW1hKO
+9Hj83E1BnvROlNQ2WnN3gg5J9/bPNQetwQmm9XO7etzAdY4ZB4qT1EaLlDINxRZi
+0nL3VvCcjYcrzpEXwdZ6ZJp4p4hBwF4zbltAoi/DxkcPiy7DiZ16RcuiueqpbX4s
+lteHcQpnBdto79YC7Qpm8E8siQefqgwYJxeUENQ/Xjf64E28DHCc02ly+pDc4fDL
+Q7mzSrDYqxuHMu6Raaw4WnnPNZrCU2NgVBxypksCzKxp546WzhThUam4odbuWNUL
+74dbXq+3ZpS/xvWLGR0G3WYpE22grrUaqPsbxILk2zE6u3TdvtHV5084Umym9TEO
+H7Xquh4SPg==
+-----END CERTIFICATE-----
+</file>
+
+<file path="README.md">
+# Sentinel
+
+**ESP32 Fault Recovery Engine — a standalone firmware recovery and OTA engine designed to keep ESP32 applications recoverable without physical access to the device.**
+
+Sentinel is an embedded reliability system designed for ESP32 applications where firmware failures, crash loops, and failed deployments can otherwise leave a device requiring physical recovery.
+
+The goal is simple:
+
+> **If an ESP32 application breaks, the device should still have a way to recover itself.**
+
+Sentinel runs as a background recovery engine alongside the user's application. It monitors boot/crash state, provides a recovery environment, stores persistent diagnostic information, provisions networking credentials, and can perform OTA firmware updates even when the main application cannot boot successfully.
+
+The project was designed as a reusable foundation that can eventually be integrated into other ESP32-based IoT applications rather than being tied to one specific application.
+
+---
+
+## Overview
+
+A typical embedded IoT device might look like:
+
+```text
+                 Device Boot
+                      │
+                      ▼
+              ┌───────────────┐
+              │    Sentinel   │
+              │ Recovery Engine│
+              └───────┬───────┘
+                      │
+              Boot/Crash Check
+                      │
+            ┌─────────┴─────────┐
+            │                   │
+       Normal Boot          Crash Loop
+            │                   │
+            ▼                   ▼
+     User Application       Safe Mode
+                                │
+              ┌─────────────────┼─────────────────┐
+              │                 │                 │
+           Diagnostics        CLI             Forced OTA
+              │                 │                 │
+              └─────────────────┴─────────────────┘
+                                │
+                                ▼
+                         Recovered Device
+```
+
+Sentinel is designed so that the recovery system remains available even when the primary application is not.
+
+---
+
+## Why Sentinel?
+
+Firmware failures are fundamentally different from failures in ordinary software.
+
+If a deployed web application crashes, you can usually redeploy it remotely.
+
+If an embedded device enters a permanent boot loop, the device may become inaccessible.
+
+That can mean:
+
+- Physical retrieval
+- Serial connection
+- Manual reflashing
+- Replacing the device
+- An unhappy customer
+
+Sentinel addresses this problem by putting a recovery mechanism below the application layer.
+
+The application can fail.
+
+This is where sentinel comes in.
+
+---
+### Key Features
+- Autonomous boot-loop detection
+- Persistent crash and boot counters
+- Safe-mode recovery environment
+- Forced OTA recovery
+- HTTPS firmware updates
+- SHA-256 firmware hashing
+- A/B OTA partitioning
+- NVS-based persistent configuration
+- NimBLE BLE provisioning
+- Custom BLE GATT profile
+- Wi-Fi provisioning
+- Custom recovery CLI / REPL
+- Core-dump diagnostics
+- Reset/reboot controls
+- OTA force command
+- Custom ESP-IDF partition layout
+- Unity test suite
+- OTA backend built with Spring Boot
+- Spring Security
+- Binary firmware streaming
+- Docker-based backend deployment
+
+---
+
+## Architecture
+
+Sentinel is divided into several major components.
+```
+┌───────────────────────────────────────────────────────┐
+│                     Sentinel                          │
+│                                                       │
+│  ┌─────────────┐       ┌──────────────────────────┐  │
+│  │ Boot Monitor│──────▶│    Recovery Manager      │  │
+│  └─────────────┘       └────────────┬─────────────┘  │
+│                                     │                │
+│              ┌──────────────────────┼────────────┐   │
+│              │                      │            │   │
+│              ▼                      ▼            ▼   │
+│          Safe Mode              OTA Engine      CLI  │
+│              │                      │            │   │
+│              ▼                      ▼            ▼   │
+│             NVS                  HTTPS        Diagnostics
+│                                     │                │
+│                                     ▼                │
+│                               Spring Boot Server     │
+└───────────────────────────────────────────────────────┘
+```
+### Boot Loop Detection
+
+Sentinel checks persistent boot state immediately after startup.
+
+Boot and crash counters are stored in NVS so the information survives resets and power cycles.
+
+Conceptually:
+
+```Boot
+ │
+ ▼
+Read boot count
+ │
+ ├── Normal boot history ──────▶ Start application
+ │
+ └── Crash/boot-loop threshold ▶ Safe Mode
+
+```
+This allows Sentinel to distinguish between an ordinary reboot and a device that repeatedly fails to start.
+
+Persistent state includes:
+
+- Boot count
+- Crash count
+- Wi-Fi credentials
+- Server address
+
+This information remains available across device resets.
+
+---
+### Safe Mode
+
+Safe Mode is the primary recovery environment.
+
+If Sentinel detects that the main application is repeatedly failing, it can prevent the device from continuously restarting the broken application and instead expose a recovery interface.
+
+The Safe Mode environment provides:
+
+- Device diagnostics
+- Boot/reset information
+- Crash information
+- Recovery commands
+- Forced OTA updates
+
+The objective is to make the device recoverable even when the main application is not.
+
+---
+### Safe Mode Main Menu
+
+The recovery menu displays information useful for diagnosing the device.
+
+Example information includes:
+```
+Wake Reason
+Reset Reason
+Boot Count
+Crash Count
+```
+This allows the user to determine why the device entered recovery.
+
+---
+### Recovery CLI
+
+Sentinel includes a custom CLI/REPL for recovery operations.
+
+Example commands include:
+```
+clear
+crash_report
+ota_force
+reset
+
+```
+`clear`
+
+Clears persistent boot and crash counters.
+
+`crash_report`
+
+Triggers/display a core-dump summary for debugging.
+
+`ota_force`
+
+Starts a firmware update directly from Safe Mode.
+
+`reset`
+
+Reboots the device.
+
+The CLI is intentionally lightweight so recovery operations remain accessible even when the main application is unavailable.
+---
+
+###Forced OTA Recovery
+
+This is one of Sentinel's most important features.
+
+Normally, an OTA update would be initiated by the running application.
+
+But what happens when the application cannot run?
+
+Sentinel provides a separate recovery path.
+```
+Application
+    │
+    │ crash loop
+    ▼
+Safe Mode
+    │
+    ▼
+Read stored credentials from NVS
+    │
+    ▼
+Initialize Wi-Fi
+    │
+    ▼
+Connect to OTA server
+    │
+    ▼
+Download firmware
+    │
+    ▼
+Write inactive OTA partition
+    │
+    ▼
+Verify firmware
+    │
+    ▼
+Switch boot partition
+    │
+    ▼
+Reboot
+    │
+    ▼
+Recovered application
+```
+The key property is that this process does not require:
+
+- The main application to boot
+- The normal application task system
+- Re-provisioning the device
+- A physical serial connection
+
+Previously stored credentials allow Sentinel to establish connectivity directly from Safe Mode.
+
+This provides an autonomous recovery path for devices stuck in a crash or boot loop.
+
+--- 
+
+### OTA Engine
+
+Sentinel implements the OTA update path directly on the ESP32 side.
+
+The OTA process:
+
+1. Configures the HTTPS client
+2. Connects to the Spring Boot server
+3. Requests the latest firmware
+4. Streams the firmware binary
+5. Writes the binary to the inactive OTA partition
+6. Validates the downloaded image
+7. Switches the active OTA slot
+8. Reboots the device
+
+Conceptually:
+```
+HTTPS Server
+     │
+     │ firmware binary
+     ▼
+┌─────────────┐
+│ HTTPS Client│
+└──────┬──────┘
+       │
+       ▼
+ Firmware Stream
+       │
+       ▼
+┌───────────────┐
+│ Inactive OTA  │
+│   Partition   │
+└──────┬────────┘
+       │
+       ▼
+ Image Validation
+       │
+       ▼
+ Switch OTA Slot
+       │
+       ▼
+     Reboot
+```
+---
+### Firmware Integrity
+
+Firmware integrity is checked using SHA-256 hashing.
+
+The backend can calculate a hash for the available firmware binary, while the device can use the expected hash to verify the downloaded image.
+
+This provides an additional integrity check before deploying a new firmware image.
+
+The purpose is to ensure that the firmware being written is the expected binary rather than an incomplete or corrupted download.
+---
+### OTA Partitioning
+
+Sentinel uses a custom partitions.csv configuration.
+
+The partition layout provides dedicated space for:
+
+- Factory application
+- OTA application slot 1
+- OTA application slot 2
+- NVS
+- Core dumps
+- Additional application/recovery storage
+
+The A/B OTA layout allows the device to maintain an alternate firmware image while updating the inactive slot.
+
+Conceptually:
+```
+Flash
+┌───────────────────────────────┐
+│ Bootloader                    │
+├───────────────────────────────┤
+│ Partition Table               │
+├───────────────────────────────┤
+│ NVS                           │
+├───────────────────────────────┤
+│ Factory Application           │
+├───────────────────────────────┤
+│ OTA Slot 0                    │
+├───────────────────────────────┤
+│ OTA Slot 1                    │
+├───────────────────────────────┤
+│ Core Dump / Recovery Storage  │
+└───────────────────────────────┘
+```
+---
+### NVS Persistence
+
+Sentinel uses ESP32 NVS for persistent device state.
+
+Stored information includes:
+
+- Wi-Fi SSID
+- Wi-Fi password
+- OTA server address
+- Boot count
+- Crash count
+
+Because this information survives resets, Sentinel can use previous configuration to recover a device without requiring the user to provision it again.
+
+This is particularly important for forced OTA recovery.
+
+---
+
+### BLE Provisioning
+
+Initial configuration uses Bluetooth Low Energy provisioning through NimBLE.
+
+Sentinel implements a custom BLE GATT profile for transferring configuration information.
+
+The provisioning flow is:
+```
+Phone
+ │
+ │ BLE
+ ▼
+NimBLE GATT
+ │
+ ▼
+Sentinel Provisioning
+ │
+ ├── Wi-Fi SSID
+ ├── Wi-Fi Password
+ └── Server Address
+ │
+ ▼
+NVS
+```
+
+The configuration is then persisted so that future recovery sessions can reuse the stored credentials.
+
+The BLE provisioning subsystem was based on experience from ARES-32, allowing the implementation to focus more heavily on integration with the recovery architecture.
+---
+### Backend
+
+Sentinel includes a Spring Boot backend responsible for firmware delivery.
+
+The backend provides the OTA endpoint used by the ESP32 to retrieve firmware binaries.
+
+The backend includes:
+
+- Spring Boot
+- Spring Security
+- Firmware discovery
+- Binary streaming
+- SHA-256 hashing
+- HTTP endpoint authorization
+
+Firmware binaries are streamed in chunks rather than loading the entire firmware image into memory at once.
+
+Firmware Streaming
+
+The backend locates the latest firmware binary and streams it through the OTA endpoint.
+
+Conceptually:
+```
+Firmware Directory
+       │
+       ▼
+Latest Binary
+       │
+       ▼
+8 KB Chunks
+       │
+       ▼
+HTTP Response Stream
+       │
+       ▼
+ESP32 HTTPS Client
+```
+This allows large firmware images to be transferred without requiring the backend to load the entire binary into memory.
+
+---
+### Security
+
+Sentinel's OTA communication uses HTTPS.
+
+The backend also includes Spring Security configuration for controlling access to the OTA endpoint.
+
+Firmware integrity is additionally checked using SHA-256 hashing.
+
+The security architecture is intended to prevent the OTA system from becoming an unauthenticated firmware distribution endpoint.
+---
+
+### Testing
+
+Sentinel includes a Unity-based firmware test suite for testing important engine behavior.
+
+Testing focuses on both normal and failure paths.
+
+Examples include:
+
+- Boot-loop detection
+- Recovery behavior
+- Configuration handling
+- OTA behavior
+- Error handling
+- Recovery-state transitions
+
+Additional mocking and test coverage are planned for future versions.
+
+---
+
+### Development Roadmap
+
+Sentinel is being developed incrementally.
+
+v1.0.0
+
+Initial recovery engine:
+
+- Boot-loop detection
+- NVS persistence
+- Safe Mode
+- Recovery CLI
+- BLE provisioning
+- Wi-Fi configuration
+- HTTPS OTA
+- Forced OTA recovery
+- Spring Boot OTA backend
+- SHA-256 firmware validation
+- v1.1.0
+
+Backend and deployment improvements:
+
+- Docker
+- Improved server deployment
+- CI/CD
+- Additional reliability work
+
+v1.2.0
+
+Testing improvements:
+
+- Expanded Unity test coverage
+- More edge-case testing
+- Additional recovery-path validation
+
+v1.3.0
+
+Firmware quality improvements:
+
+- CMock
+- More extensive component isolation
+- Expanded failure-path testing
+- Additional edge cases
+
+The roadmap intentionally prioritizes reliability and maintainability over continuously adding new features.
+
+---
+
+###Example Recovery Flow
+
+A device experiencing repeated crashes might follow this sequence:
+```
+1. Device boots
+        │
+2. Sentinel checks persistent boot state
+        │
+3. Boot loop detected
+        │
+4. Main application is not started
+        │
+5. Safe Mode launches
+        │
+6. User selects `sentinel ota force`
+        │
+7. Sentinel retrieves stored credentials
+        │
+8. Wi-Fi starts
+        │
+9. HTTPS connection established
+        │
+10. Firmware downloaded
+        │
+11. Firmware written to inactive OTA slot
+        │
+12. Firmware validated
+        │
+13. OTA slot switched
+        │
+14. Device reboots
+        │
+15. New firmware starts
+```
+The important property is that the broken application never needs to participate in its own recovery.
+---
+### Why This Project Exists
+
+Sentinel was designed around a problem common to remotely deployed embedded systems:
+
+What happens when the firmware responsible for running the device is the exact firmware that has failed?
+
+The solution is to move recovery functionality into a separate layer that can survive application failures.
+
+Sentinel therefore treats recovery as a first-class embedded system rather than as an afterthought.
+---
+### Technology
+| Area               | Technology               |
+| ------------------ | ------------------------ |
+| MCU                | ESP32-S3                 |
+| Language           | C                        |
+| Framework          | ESP-IDF                  |
+| RTOS               | FreeRTOS                 |
+| Provisioning       | NimBLE / BLE             |
+| Networking         | Wi-Fi                    |
+| OTA Transport      | HTTPS                    |
+| Persistence        | NVS                      |
+| Firmware Integrity | SHA-256                  |
+| Testing            | Unity                    |
+| Backend            | Java / Spring Boot       |
+| Backend Security   | Spring Security          |
+| Firmware Streaming | HTTP chunked streaming   |
+| Deployment         | Docker / CI/CD (roadmap) |
+
+---
+
+### Design Philosophy
+
+Sentinel is intentionally designed as a standalone recovery engine.
+
+The ideal future workflow is:
+```
+Developer's ESP32 Application
+             │
+             ▼
+        Add Sentinel
+             │
+             ▼
+   Configure device/server
+             │
+             ▼
+      Build Application
+             │
+             ▼
+       Deploy Firmware
+```
+The application developer should not need to implement their own:
+
+- Boot-loop detection
+- Recovery environment
+- Persistent crash tracking
+- OTA recovery
+- Firmware retrieval
+- Safe-mode networking
+- Recovery CLI
+
+Sentinel should handle those responsibilities independently.
+
+---
+### Future Tooling
+
+A future development goal is to simplify firmware deployment with a small command-line or Python utility.
+
+For example:
+
+`python sentinel.py add-firmware build/app.bin`
+
+The tool could automatically:
+
+- Locate the firmware binary
+- Copy it into the appropriate server directory
+- Calculate the expected hash
+- Update firmware metadata
+- Prepare the OTA server for deployment
+
+The goal is to make Sentinel usable as a reusable developer tool rather than requiring users to understand its internal firmware-distribution structure.
+</file>
+
+<file path="sentinel-engine.code-workspace">
+{
+  "folders": [
+    {
+      "name": "Sentinel Engine - Production",
+      "path": "sentinel_firmware"
+    },
+    {
+      "name": "Sentinel Engine - Unit Tests",
+      "path": "sentinel_firmware/test_app"
+    }
+  ],
+  "settings": {
+    "C_Cpp.default.compileCommands": "${workspaceFolder:Sentinel Engine - Unit Tests}/build/compile_commands.json"
+  }
+}
+</file>
+
+<file path="sentinel_firmware/main/wifi/wifi.c">
+#include "esp_log.h"
+#include "freertos/FreeRTOS.h"
+#include "esp_event.h"
+#include "nvs_flash.h"
+#include "esp_wifi.h" 
+#include "esp_netif.h" 
+#include "freertos/event_groups.h"
+#include <assert.h>
+
+#include "abstractions/abstractions.h"
+#include "wifi.h"
+
+static const char *TAG = "EVENT_LOOP";
+
+EventGroupHandle_t app_evt_group = NULL;
+
+static uint8_t retry_ctr = 0;
+static uint8_t max_retry = 5;
+
+void reconnect() {
+    if(retry_ctr < max_retry) {
+        esp_wifi_connect();
+        retry_ctr++;
+        
+        if(xSemaphoreTake(printMutex, portMAX_DELAY)){
+            ESP_LOGI(TAG, "Retry to connect to AP: (%d/%d)", retry_ctr, max_retry);
+            xSemaphoreGive(printMutex);
+        }
+    }
+    else {
+        if(xSemaphoreTake(printMutex, portMAX_DELAY)){
+            ESP_LOGE(TAG, "Failed to connect after maximum retries.");
+            xSemaphoreGive(printMutex);
+        }
+    }
+}
+
+static void wifi_event_callback(void *arg, esp_event_base_t dept, int32_t event_id, void* data) { //manages wifi state
+    if(dept == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED) {
+        if(xSemaphoreTake(printMutex, portMAX_DELAY)) {
+            ESP_LOGW(TAG, "Disconnected. Reconnecting...");
+            xSemaphoreGive(printMutex);
+            
+        }
+        reconnect(); //reconnect asap
+        xEventGroupClearBits(app_evt_group, WIFI_CONN_BIT); //not ready. clearing bit 0
+       
+    }
+
+    else if(dept == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP) {
+        retry_ctr = 0;
+        ip_event_got_ip_t *event_data = (ip_event_got_ip_t* )data;
+        xEventGroupSetBits(app_evt_group, WIFI_CONN_BIT);
+        if(xSemaphoreTake(printMutex, portMAX_DELAY)) { 
+            ESP_LOGI(TAG, "Got IP: " IPSTR, IP2STR(&event_data->ip_info.ip));
+            xSemaphoreGive(printMutex);
+        }
+    }
+
+}
+
+void reg_wifi_events() { 
+    // Only create if it doesn't exist
+    esp_err_t err = esp_event_loop_create_default();
+    if (err != ESP_OK && err != ESP_ERR_INVALID_STATE) {
+        ESP_ERROR_CHECK(err); 
+    }
+    
+
+    esp_event_handler_instance_register(WIFI_EVENT, ESP_EVENT_ANY_ID, &wifi_event_callback, NULL, NULL);
+    esp_event_handler_instance_register(IP_EVENT, ESP_EVENT_ANY_ID, &wifi_event_callback, NULL, NULL);
+}
+
+void init_wifi_hardware() {
+    esp_err_t err = esp_netif_init();
+    if (err != ESP_OK && err != ESP_ERR_INVALID_STATE) ESP_ERROR_CHECK(err);
+
+    // Only creating the interface if it hasn't been created yet
+    if (esp_netif_get_handle_from_ifkey("WIFI_STA_DEF") == NULL) {
+        esp_netif_create_default_wifi_sta();
+    }
+
+    wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
+    err = esp_wifi_init(&cfg);
+    if (err != ESP_OK && err != ESP_ERR_INVALID_STATE) ESP_ERROR_CHECK(err);
+
+    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA)); 
+}
+
+void wifi_conf(const char *dyn_ssid, const char *dyn_pass) {
+    assert(dyn_ssid != NULL);
+    assert(dyn_pass != NULL);
+
+    wifi_config_t wifi_conf = {};
+    strlcpy((char*)wifi_conf.sta.ssid, dyn_ssid, sizeof(wifi_conf.sta.ssid));
+    strlcpy((char*)wifi_conf.sta.password, dyn_pass, sizeof(wifi_conf.sta.password));
+
+    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi_conf));
+
+    ESP_ERROR_CHECK(esp_wifi_start());
+    
+    ESP_ERROR_CHECK(esp_wifi_connect());
+
+}
+</file>
+
+</files>
