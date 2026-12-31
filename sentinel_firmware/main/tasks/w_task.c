@@ -23,6 +23,10 @@ void wifi_connect_task(void *pv) {
         mutex_log('I', "WIFI_TASK", "Credentials received. Stopping BLE and starting WiFi...");
         
         wifi_conf(dyn_ssid, dyn_pass);
+        
+        wifi_task_handle = NULL;
+        vTaskDelete(NULL);
+        
     }
 }
 
