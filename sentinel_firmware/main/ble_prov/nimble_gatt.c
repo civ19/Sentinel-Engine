@@ -23,7 +23,7 @@ static const struct ble_gatt_chr_def prov_features[] = {
     { //wifi ssid
         .uuid = BLE_UUID128_DECLARE(0x2d, 0x71, 0xa1, 0x20, 0x23, 0x75, 0x49, 0xb3, 0xad, 0x57, 0x17, 0x72, 0xab, 0xe9, 0x10, 0x12),
         .access_cb = gatt_svr_access_cb,
-            .flags = BLE_GATT_CHR_F_WRITE,
+        .flags = BLE_GATT_CHR_F_WRITE,
     },
 
 
