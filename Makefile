@@ -7,6 +7,7 @@ IDF_PYTHON          ?= $(IDF_PYTHON_ENV_PATH)/Scripts/python.exe
 export IDF_TOOLS_PATH
 export IDF_PATH
 export IDF_PYTHON_ENV_PATH
+export IDF_CCACHE_ENABLE := 1
 unexport IDF_TARGET
 
 ifeq ($(wildcard $(IDF_PYTHON)),)
@@ -22,15 +23,15 @@ IDF = "$(IDF_PYTHON)" "$(IDF_PATH)/tools/idf.py"
 
 PORT ?= COM5
 FIRM_DIR := $(if $(wildcard sentinel_firmware/CMakeLists.txt),sentinel_firmware,.)
-TEST_DIR := TEST_DIR := $(FIRM_DIR)/test_app
+TEST_DIR := $(FIRM_DIR)/test_app
 
-.PHONY: build menuconfig monitor flash build clean erase-flash reconfig mon-test flash-test build-test
+.PHONY: build menuconfig mon flash build clean erase-flash reconfig mon-test flash-test build-test reconf-test
 
 menuconfig:
 	$(IDF) -C $(FIRM_DIR) -p $(PORT) menuconfig 
 
 #production
-monitor:
+mon:
 	$(IDF) -C $(FIRM_DIR) -p $(PORT) flash monitor
 
 flash:
@@ -46,6 +47,10 @@ reconfig:
 	powershell -NoProfile -Command "Remove-Item -Force '$(FIRM_DIR)/sdkconfig' -ErrorAction SilentlyContinue"
 	$(IDF) -C $(FIRM_DIR) reconfigure
 
+reconf-test:
+	powershell -NoProfile -Command "Remove-Item -Force '$(TEST_DIR)/sdkconfig' -ErrorAction SilentlyContinue"
+	$(IDF) -C $(TEST_DIR) reconfigure
+
 clean:
 	$(IDF) -C $(FIRM_DIR) clean
 
@@ -56,6 +61,5 @@ mon-test:
 flash-test:
 	$(IDF) -C $(TEST_DIR) -p $(PORT) flash 
 
-mon-test:
+build-test:
 	$(IDF) -C $(TEST_DIR) build 
-
