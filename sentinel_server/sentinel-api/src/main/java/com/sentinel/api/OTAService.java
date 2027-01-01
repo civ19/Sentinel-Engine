@@ -23,6 +23,7 @@ public class OTAService {
     @Value("${sentinel.firmware.bin-dir}")
     private String BIN_DIR;
 
+    //test commit 1 on server: test server side only commit 
     public OTAWrapper getBinaryIfUpdated(String curr_ver) throws Exception {
         //we have to check for updates and scan for newest bin file first
         Path l_path = getLatestFirmwarePath();
