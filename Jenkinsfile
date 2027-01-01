@@ -34,6 +34,7 @@ pipeline {
 
         stage('Firmware tests build') {
             agent { docker { image 'espressif/idf:v5.5.5' } }
+            when { changeset "sentinel_firmware/**" }
             steps {
                 dir('sentinel_firmware/test_app') {
                     sh '''
@@ -53,6 +54,7 @@ pipeline {
 
         stage('Backend build & test') {
             agent { docker { image 'eclipse-temurin:21-jdk' } }
+            when { changeset "sentinel_server/**" }
             steps {
                 dir('sentinel_server/sentinel-api') {
                     withCredentials([
