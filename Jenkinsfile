@@ -2,7 +2,7 @@ pipeline {
     agent none
 
     triggers {
-        pollSCM('* * * * *')
+        pollSCM('H/15 * * * *')
     }
 
     options {
@@ -13,7 +13,13 @@ pipeline {
 
     stages {
         stage('Firmware build') {
-            when { changeset "sentinel_firmware/**" }
+            when { 
+                beforeAgent true
+                anyOf {
+                    changeset "sentinel_firmware/**"
+                    expression { currentBuild.changeSets.isEmpty() }
+                }
+             }
             agent { docker { image 'espressif/idf:v5.5.5' } }
             steps {
                 dir('sentinel_firmware') {
@@ -33,8 +39,14 @@ pipeline {
         }
 
         stage('Firmware tests build') {
+            when {
+                beforeAgent true
+                anyOf {
+                    changeset "sentinel_firmware/**"
+                    expression { currentBuild.changeSets.isEmpty() }
+                }
+            }
             agent { docker { image 'espressif/idf:v5.5.5' } }
-            when { changeset "sentinel_firmware/**" }
             steps {
                 dir('sentinel_firmware/test_app') {
                     sh '''
