@@ -79,7 +79,9 @@ Desktop.ini
 
 # sentinel_server/sentinel-api/.gitignore
 *.p12
-
+repomix-output.xml
 *.jks
 *.pem
 !main/sentinel_cert.pem
+
+repomix.config.json

@@ -82,6 +82,13 @@ pipeline {
         }
 
         stage('Verify & package firmware') {
+            when {
+                beforeAgent true
+                anyOf {
+                    changeset "sentinel_firmware/**"
+                    expression { currentBuild.changeSets.isEmpty() }
+                }
+            }
             agent { docker { image 'python:3.12-slim' } }
             steps {
                 sh '''
