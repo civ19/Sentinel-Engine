@@ -7,6 +7,8 @@ pipeline {
                 dir('sentinel_firmware') {
                     sh '''
                         . /opt/esp/idf/export.sh
+                        rm -f sdkconfig
+                        idf.py set-target esp32s3
                         idf.py build
                     '''
                 }
@@ -18,6 +20,8 @@ pipeline {
                 dir('sentinel_firmware/test_app') {
                     sh '''
                         . /opt/esp/idf/export.sh
+                        rm -f sdkconfig
+                        idf.py set-target esp32s3
                         idf.py build
                     '''
                 }
