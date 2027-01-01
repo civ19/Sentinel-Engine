@@ -7,6 +7,7 @@ static uint8_t addr_type = BLE_OWN_ADDR_PUBLIC;
 //test comment 
 //test cmt 2
 //test cmt 3
+//cmt 5
 
 //test comment 4 - firmware only
 void ble_app_advertise(void) {
