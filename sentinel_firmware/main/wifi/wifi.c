@@ -34,7 +34,7 @@ void reconnect() {
         }
     }
 }
-
+//firm test 5
 static void wifi_event_callback(void *arg, esp_event_base_t dept, int32_t event_id, void* data) { //manages wifi state
     if(dept == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED) {
         if(xSemaphoreTake(printMutex, portMAX_DELAY)) {
@@ -58,6 +58,8 @@ static void wifi_event_callback(void *arg, esp_event_base_t dept, int32_t event_
     }
 
 }
+
+//test comment 2
 
 void reg_wifi_events() { 
     // Only create if it doesn't exist

@@ -1,0 +1,27 @@
+{
+  "output": {
+    "filePath": "repomix-output.xml",
+    "style": "xml",
+    "removeComments": false,
+    "removeEmptyLines": true,
+    "showLineNumbers": false
+  },
+  "ignore": {
+    "useGitignore": true,
+    "useDefaultPatterns": true,
+    "customPatterns": [
+      "**/mvnw",
+      "**/mvnw.cmd",
+      "**/.mvn/**",
+      "**/.idea/**",
+      "**/.vscode/**",
+      "**/.devcontainer/**",
+      "**/dependencies.lock",
+      "**/.gitattributes",
+      "*.pem",
+      "/CMakeLists.txt",
+      "/partitions.csv",
+      "repomix-output.xml"
+    ]
+  }
+}
