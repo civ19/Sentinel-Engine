@@ -47,7 +47,7 @@ static void wifi_event_callback(void *arg, esp_event_base_t dept, int32_t event_
        
     }
 
-    elasase if(dept == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP) {
+    else if(dept == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP) {
         retry_ctr = 0;
         ip_event_got_ip_t *event_data = (ip_event_got_ip_t* )data;
         xEventGroupSetBits(app_evt_group, WIFI_CONN_BIT);
