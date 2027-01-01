@@ -5,6 +5,7 @@
 
 static uint8_t addr_type = BLE_OWN_ADDR_PUBLIC;
 //test comment 
+//test cmt 2
 void ble_app_advertise(void) {
     struct ble_hs_adv_fields fields; //reset fields
     memset(&fields, 0, sizeof(fields));
