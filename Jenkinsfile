@@ -54,7 +54,7 @@ pipeline {
 
         stage('Backend build & test') {
             agent { docker { image 'eclipse-temurin:21-jdk' } }
-            when { changeset "sentinel_server/**" }
+            when { anyOf { changeset "sentinel_server/**"; expression { currentBuild.changeSets.isEmpty() } } }
             steps {
                 dir('sentinel_server/sentinel-api') {
                     withCredentials([
@@ -64,6 +64,11 @@ pipeline {
                         sh '''
                             cp "$KEYSTORE" src/main/resources/keystore.p12
                             sh ./mvnw -B package
+
+                            # assert the credential really landed in the artifact -- a jar without the
+                            # keystore starts fine and then dies at SSL init
+                            jar tf target/sentinel-api-0.0.1-SNAPSHOT.jar | grep -q 'BOOT-INF/classes/keystore.p12' \
+                            || { echo "keystore.p12 missing from the jar -- is sentinel-keystore bound?"; exit 1; }
                         '''
                     }
                 }
